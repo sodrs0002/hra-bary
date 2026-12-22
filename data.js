@@ -5,7 +5,7 @@ const DATA = {
     face: "tvare/bary.webp",
     look: { hero: true, sleepy: true, skin: "#c68c62", hair: "#3f2618", style: "braids", helmet: "horns", helmetColor: "#f4f1f2", coat: "#8a5a35", glasses: false },
     tired: ["Achjooo, už bych dala spink", "Zavřu oči jen na pět minut…", "Baterky na nule, statika spánku se hroutí.", "Spánek je přeci stejně důležitej jako nosná konstrukce."],
-    sleep: ["Zdá se ti o turbozrajícím betonu", "Budík odložen. Po osmé.", "Chrápeš v rytmu Leošovy symfonie.", "Ve snu máš hotovou bakalářku.", "Už jsi vytuhlá jako základová deska."],
+    sleep: ["Zdá se ti o turbozrajícím betonu", "Budík odložen. Poosmé.", "Chrápeš v rytmu Leošovy symfonie.", "Ve snu máš hotovou bakalářku.", "Už jsi vytuhlá jako základová deska."],
     wake: [
       { steps: 7, text: "Vyspaná? Vlastně vůbec." },
       { steps: 8, text: "Dneska to půjde. Ale tak 7 kroků, než zase usnu." },
