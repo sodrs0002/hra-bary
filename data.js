@@ -23,7 +23,7 @@ const DATA = {
   enemies: [
     {
       name: "Kuřecí Vejvar", subject: "Zděné konstrukce", color: "#2f6db5",
-      face: { src: "tvare/vejvar.webp", w: 616, h: 610, mouth: [308, 414] },
+      face: { head: "tvare/vejvar-hlava.webp", body: "suit", src: "tvare/vejvar.webp", w: 616, h: 610, mouth: [308, 414] },
       look: { skin: "#f0b58e", hair: "#aeb4bd", style: "bald", glasses: true, coat: "#23568f", tie: "#1d2230" },
       hello: "Vítejte u mého talíře, tedy mostu. Bez pořádného základu nebude ani vývar, ani zeď.",
       weak: "Zatím jste jen teplá voda. Vraťte se, až to pustí chuť.",
@@ -47,7 +47,7 @@ const DATA = {
     },
     {
       name: "Kabát", subject: "Betonové konstrukce", color: "#b0453a",
-      face: { src: "tvare/kabat.webp", w: 616, h: 638, mouth: [287, 446] },
+      face: { head: "tvare/kabat-hlava.webp", body: "vest", src: "tvare/kabat.webp", w: 616, h: 638, mouth: [287, 446] },
       look: { skin: "#efb48f", hair: "#8a5a35", style: "short", beard: true, helmet: "hard", helmetColor: "#e2382c", vest: true, coat: "#c9e01f" },
       hello: "Helmu máte, to je dobrý začátek. Teď uvidíme, jestli je pod ní i beton.",
       weak: "Ještě jste nezatvrdla. Oblečte si pár znalostí a přijďte zas.",
@@ -71,7 +71,7 @@ const DATA = {
     },
     {
       name: "Krysa", subject: "Ocelové konstrukce", color: "#5d6b78",
-      face: { src: "tvare/krysa.webp", w: 616, h: 594, mouth: [306, 385] },
+      face: { head: "tvare/krysa-hlava.webp", body: "shirt", src: "tvare/krysa.webp", w: 616, h: 594, mouth: [306, 385] },
       look: { skin: "#edb794", hair: "#6b4028", style: "bald", beard: true, glasses: true, coat: "#6f9be0", tie: "#5583cc" },
       hello: "Dál se dostane jen ten, kdo se neohne. Ani pod tlakem.",
       weak: "Na mé otázky jste zatím moc tenký plech. Dočtěte a vraťte se.",
@@ -95,7 +95,7 @@ const DATA = {
     },
     {
       name: "Pašour", subject: "Pozemní stavby a stavební fyzika", color: "#3f7d4e",
-      face: { src: "tvare/pasour.webp", w: 616, h: 585, mouth: [308, 381] },
+      face: { head: "tvare/pasour-hlava.webp", body: "sweater", src: "tvare/pasour.webp", w: 616, h: 585, mouth: [308, 381] },
       look: { skin: "#f0c3a0", hair: "#33281f", style: "short", glasses: true, coat: "#20242f" },
       hello: "Tak jste došla až ke mně. Teď teprve začíná pořádný souboj. Kalkulačku můžete, naději taky.",
       weak: "S tímhle ke mně nechoďte. Čtyři knihy, všechny, a pak si promluvíme.",
