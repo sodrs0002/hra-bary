@@ -43,7 +43,7 @@ const COFFEE = [[8, 18], [18, 19], [30, 19], [41, 20], [40, 4], [61, 13], [50, 1
   const row3 = (y, n, kind) => { for (let i = 0; i < n; i++) things.push({ type: kind, x: 42 + i * 3 / n, y, w: 3 / n, h: 3, seed: seed++ }); for (let j = y; j < y + 3; j++) for (let i = 42; i < 45; i++) block[j][i] = 1; };
   row3(1, 2, "house"); row3(12, 2, "house"); row3(17, 1, "granary");
   put("site", 42, 6, 3, 3);
-  things.push({ type: "ship", x: 31, y: 5, w: 3, h: 1, flag: "#c23b2e" }, { type: "ship", x: 31, y: 16, w: 3, h: 1, flag: "#e8c65a" }, { type: "ship", x: 46, y: 7, w: 3, h: 1, flag: "#2f6db5" });
+  things.push({ type: "ship", x: 31, y: 5, w: 3, h: 1, flag: "#c23b2e" }, { type: "ship", x: 31, y: 16, w: 3, h: 1, flag: "#e8c65a" }, { type: "ship", x: 46, y: 7, w: 3, h: 1, flag: "#2f6db5" }, { type: "ship", x: 46, y: 19, w: 3, h: 1, flag: "#4d9a4a" });
   // Starý Klíčov a Tlumačov
   put("chapel", 1, 7, 2, 1); put("cottage", 4, 8, 2, 1, { seed: 3 }); put("loghouse", 1, 13, 2, 1); put("cross", 7, 12, 1, 1); put("cottage", 4, 13, 2, 1, { seed: 6 }); put("cavalier", 5, 11, 1, 1);
   // kaple s šesti stěnami na návsi, mlýn na potoce, hřiště a vrch za vsí
@@ -76,23 +76,13 @@ for (const [family, x, y, h] of [["klicov", 1, 11, 1.45], ["tlumacov", 64, 10, .
   things.push({ type: "family", family, x, y, w: 4, h });
 }
 
-// Úkryty navíc: keře v trávě a bedny ve městě. Nesmějí prodloužit žádnou cestu.
-{
-  const r = rng(2024), stops = [START, ...BOOKS.flat(), ...COFFEE, ...GATES, GOAL], open = () => false;
-  const legs = [[START, ...BOOKS[0], GATES[0]], [GATES[0], ...BOOKS[1], GATES[1]], [GATES[1], ...BOOKS[2], GATES[2]], [GATES[2], ...BOOKS[3], GATES[3]], [GATES[3], GOAL]];
-  const lengths = () => [...legs.flatMap(l => l.flatMap(a => l.map(b => a === b ? 0 : findPath(a, b, open)?.length ?? -1))), ...COFFEE.map(c => findPath(START, c, open)?.length ?? -1)].join();
-  const before = lengths(), onRoad = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if ("dc".includes(terr[y + j]?.[x + i] ?? "-")) return true; };
-  const hide = (type, ground, count, x0, x1) => {
-    for (let n = 0, tries = 0; n < count && tries < 200; tries++) {
-      const x = x0 + Math.floor(r() * (x1 - x0)), y = 2 + Math.floor(r() * (H - 5));
-      if (terr[y][x] !== ground || block[y][x] || block[y + 1][x] || !onRoad(x, y) || stops.some(p => Math.abs(p[0] - x) < 2 && Math.abs(p[1] - y) < 2)) continue;
-      if (things.some(t => (t.type === "bush" || t.type === "crates") && Math.hypot(t.x - x, t.y - y) < 4)) continue;
-      block[y][x] = 1; if (lengths() !== before) { block[y][x] = 0; continue; }
-      things.push({ type, x, y, w: 1, h: 1, seed: Math.floor(r() * 6) }); n++;
-    }
-  };
-  hide("bush", "g", 5, 1, 15); hide("crates", "c", 4, 17, 31); hide("crates", "c", 4, 34, 46); hide("bush", "g", 5, 49, 58); hide("bush", "g", 3, 60, 71);
-}
+// Úkryty navíc: keře v trávě a bedny ve městě, rozložené po celé délce mapy. Žádnou cestu neprodlužují.
+for (const [type, x, y, seed] of [
+  ["bush", 2, 8, 2], ["bush", 5, 14, 1], ["bush", 8, 3, 4], ["bush", 8, 16, 5], ["bush", 12, 17, 1], ["bush", 11, 3, 0],
+  ["bush", 14, 8, 2], ["bush", 14, 4, 4], ["crates", 17, 14, 3], ["crates", 17, 3, 0], ["crates", 30, 3, 1], ["crates", 30, 17, 4],
+  ["crates", 34, 16, 1], ["crates", 34, 6, 3], ["crates", 40, 8, 0], ["bush", 50, 10, 2], ["bush", 54, 3, 3], ["bush", 56, 12, 4],
+  ["bush", 61, 9, 2], ["bush", 64, 13, 2], ["bush", 67, 7, 5], ["bush", 69, 4, 0]
+]) { block[y][x] = 1; things.push({ type, x, y, w: 1, h: 1, seed }); }
 
 // Nejkratší cesta osmi směry; každý krok stojí 1, šikmo se neřeže roh.
 function findPath(from, to, closed) {

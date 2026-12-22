@@ -181,22 +181,21 @@ function placePeekers() {
   const taken = (x, y) => at.has(x + "," + y) || stops.some(p => p[0] === x && p[1] === y);
   const spots = [], stops = [...GATES, ...BOOKS.flat(), ...COFFEE, START, GOAL];
   for (const d of drawn) {
-    const { type, x, y, w, h } = d.o, bottom = Math.floor(y + h) - 1, left = Math.floor(x), right = Math.ceil(x + w) - 1;
+    const { type, x, y, w, h } = d.o, bottom = Math.floor(y + h) - 1, left = Math.floor(x), right = Math.ceil(x + w) - 1, cx = x + w / 2 + (d.o.dx || 0) / T;
+    if (type === "bush" || type === "crates") { spots.push({ d, x: cx, up: type === "bush" ? 18 : 34 }); continue; }
+    if (type === "ship") { spots.push({ d, x: cx, deck: true }); continue; }
     if (!road(Math.floor(x + w / 2), bottom) || bottom > H - 3 || things.some(f => f.type === "family" && x > f.x - 2 && x < f.x + 5 && Math.abs(bottom - f.y) < 3 || ["berner", "cavalier"].includes(f.type) && Math.hypot(x - f.x, bottom - f.y) < 2.5)) continue;
-    if (type === "bush" || type === "crates") spots.push({ d, up: type === "bush" ? 18 : 34, rank: 0 });
-    else if (["house", "granary"].includes(type) && y > 1 && !stops.some(p => p[1] >= y - 2 && p[1] < y + 1 && Math.abs(p[0] + .5 - x - w / 2) < 1.6)) spots.push({ d, roof: true, rank: 1 });
+    if (["house", "granary"].includes(type) && y > 1 && !stops.some(p => p[1] >= y - 2 && p[1] < y + 1 && Math.abs(p[0] + .5 - x - w / 2) < 1.6)) spots.push({ d, x: cx, roof: true });
     else if (["pine", "leaf", "cottage", "loghouse", "mill", "tower", "townhall", "church", "chapel"].includes(type) && y > 1)
-      for (const side of [-1, 1]) { const u = side < 0 ? left - 1 : right + 1; if (u > 0 && u < W - 1 && terr[bottom][u] !== "w" && !taken(u, bottom) && !taken(u, bottom + 1)) spots.push({ d, side, rank: 1 }); }
+      for (const side of [-1, 1]) { const u = side < 0 ? left - 1 : right + 1; if (u > 0 && u < W - 1 && terr[bottom][u] !== "w" && !taken(u, bottom) && !taken(u, bottom + 1)) spots.push({ d, x: cx + side * (["pine", "leaf"].includes(type) ? .6 : w / 2), side }); }
   }
-  // mapa se rozdělí na svislé pruhy, aby se zvědavci nesešli na jednom místě
+  // Mapa se rozdělí na stejně široké pruhy a v každém vykukuje právě jeden zvědavec, co nejblíž středu pruhu.
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const faces = shuffle(Array.from({ length: PEEK.count }, (_, i) => i + 1)), used = [], center = s => [s.d.o.x + s.d.o.w / 2, s.d.o.y + s.d.o.h];
-  const far = (s, q) => used.every(u => { const a = center(u), b = center(s); return u.d !== s.d && Math.hypot(a[0] - b[0], a[1] - b[1]) >= q; });
+  const faces = shuffle(Array.from({ length: PEEK.count }, (_, i) => i + 1)), used = [], wide = W / PEEK.count;
   for (let i = 0; i < PEEK.count; i++) {
-    const x = 1 + (W - 2) * i / PEEK.count, near = s => Math.abs(center(s)[0] - x - 1.6);
-    let pool = []; for (const q of [4, 3, 2, 0]) for (const r of [2, 4, 8, W]) if (!pool.length) pool = spots.filter(s => near(s) <= r && far(s, q));
-    const best = pool.filter(s => s.rank === 0); if (!pool.length) break;
-    used.push(shuffle(best.length && Math.random() < .5 ? best : pool)[0]);
+    const mid = (i + .5) * wide, off = s => Math.abs(s.x - mid), free = spots.filter(s => !used.some(u => u.d === s.d));
+    const pool = free.filter(s => off(s) <= .8);
+    if (free.length) used.push(pool.length ? shuffle(pool)[0] : free.reduce((a, b) => off(b) < off(a) ? b : a));
   }
   const colors = ["#3f6fae", "#b0453a", "#3f7d4e", "#c98a2b", "#6b4f94", "#2f8a8a"];
   return used.map((s, i) => { const img = new Image(); img.src = `tvare/kuk${String(faces[i]).padStart(2, "0")}.webp`; return { ...s, img, id: faces[i], color: colors[faces[i] % colors.length], phase: Math.random() * (PEEK.out + PEEK.hidden) }; });
@@ -208,8 +207,9 @@ function peekAmount(p, time) { // 0 = schovaný, 1 = celý venku
 function drawPeeker(p, x, z, k, time) {
   const s = get("kuk" + p.id, () => peeker(p.img, p.color)), o = spriteOf(p.d.o), wob = Math.sin(time / 380 + p.phase) * .035;
   ctx.save();
-  if (!p.roof) { ctx.beginPath(); ctx.rect(x - 400, z - 600, 800, 598); ctx.clip(); } // co klesne pod zem, není vidět
-  if (p.roof) { ctx.translate(x, z - o.ay + 58 + (1 - k) * 90); ctx.rotate(wob); }
+  if (!p.roof) { ctx.beginPath(); ctx.rect(x - 400, z - 600, 800, p.deck ? 563 : 598); ctx.clip(); } // co klesne pod zem nebo do podpalubí, není vidět
+  if (p.deck) { ctx.translate(x, z - 12 + (1 - k) * 90); ctx.rotate(wob); }
+  else if (p.roof) { ctx.translate(x, z - o.ay + 58 + (1 - k) * 90); ctx.rotate(wob); }
   else if (p.side) { const reach = ["pine", "leaf"].includes(p.d.o.type) ? 24 : p.d.o.w * T / 2 - 14; ctx.translate(x + p.side * (reach + 14) * k, z + (1 - k) * 114); ctx.rotate(p.side * .16 * k + wob); }
   else { ctx.translate(x, z - p.up + (1 - k) * 114); ctx.rotate(wob); }
   put(s, 0, 0); ctx.restore();
@@ -309,7 +309,7 @@ function draw(time) {
   }
   for (const p of peekers) {
     const { o, z } = p.d, cx = (o.x + o.w / 2) * T + (o.dx || 0), k = peekAmount(p, time);
-    if (k > 0 && p.img.naturalWidth && cx > cam.x - 260 && cx < cam.x + w + 260) list.push([z - .5, () => drawPeeker(p, cx, z, k, time)]);
+    if (k > 0 && p.img.naturalWidth && cx > cam.x - 260 && cx < cam.x + w + 260) list.push([p.deck ? z + .5 : z - .5, () => drawPeeker(p, cx, z, k, time)]);
   }
   list.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
   label("Starý Klíčov", 3.4 * T, 14.72 * T); label("Tlumačov", 62 * T, 7.45 * T);
