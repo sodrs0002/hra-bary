@@ -172,8 +172,8 @@ let ground, zoom = 1, vw = 0, vh = 0, cam = { x: 0, y: 0 }, pan = null, hx = 0, 
 const fog = document.createElement("canvas"); fog.width = W + 2; fog.height = H + 2;
 const drawn = things.map(o => ({ o, z: o.dy !== undefined ? (o.y + 1) * T - 12 + o.dy : (o.y + o.h) * T - 4 })).sort((a, b) => a.z - b.z);
 
-/* Zvědavci podél cest: 5 s vykukují, 2 s jsou schovaní. Místa se losují při každém načtení. */
-const PEEK = { count: 22, out: 5000, hidden: 2000, ease: 350 };
+/* Zvědavci podél cest: 3 s vykukují, 6 s jsou schovaní. Místa se losují při každém načtení. */
+const PEEK = { count: 22, out: 3000, hidden: 6000, ease: 350 };
 const peekers = placePeekers();
 function placePeekers() {
   const at = new Set(things.flatMap(o => { const l = []; for (let j = 0; j < Math.ceil(o.h); j++) for (let i = 0; i < Math.ceil(o.w); i++) l.push(Math.floor(o.x + i) + "," + (Math.floor(o.y) + j)); return l; }));
