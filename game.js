@@ -57,8 +57,33 @@ addEventListener("pointerdown", () => { if (!ac) try { ac = new AudioContext(); 
 /* ---------- sprity a terén ---------- */
 const cache = {};
 const get = (k, f) => cache[k] ||= f();
+// Rodinky, které mávají hrdince. Dospělí mají hlavy z obrázků, děti jsou jen kreslené.
+const FAMILIES = {
+  klicov: [
+    { src: "tvare/rodina-klicov-1.webp", x: 48, y: 128, size: 74, color: "#7a4a78", legs: "#2f3a52", side: -1 },
+    { src: "tvare/rodina-klicov-2.webp", x: 108, y: 124, size: 78, color: "#e4dccb", legs: "#34435f", side: 1 },
+    { src: "tvare/rodina-klicov-3.webp", x: 172, y: 124, size: 78, color: "#8b7aa6", legs: "#2b2b38", side: -1 },
+    { src: "tvare/rodina-klicov-4.webp", x: 254, y: 128, size: 78, color: "#2f5f9e", legs: "#3b3f4c", side: 1 },
+    { x: 76, y: 150, hair: "tails", hairColor: "#e6bf62", color: "#e0607e", legs: "#f3ead6", skirt: true, side: -1 },
+    { x: 210, y: 154, hair: "curls", hairColor: "#4a2c1b", color: "#3f9a8c", legs: "#f3ead6", skirt: true, side: 1 }
+  ],
+  tlumacov: [
+    { src: "tvare/rodina-tlumacov-1.webp", x: 48, y: 156, size: 72, color: "#5a5d66", legs: "#23242b", side: -1 },
+    { src: "tvare/rodina-tlumacov-3.webp", x: 106, y: 150, size: 80, color: "#9db9de", legs: "#34435f", side: -1 },
+    { src: "tvare/rodina-tlumacov-2.webp", x: 164, y: 156, size: 70, color: "#2c2d36", legs: "#3d4a63", side: 1 },
+    { src: "tvare/rodina-tlumacov-4.webp", x: 220, y: 150, size: 80, color: "#f0e6da", legs: "#5b7fae", side: 1 },
+    { strawHat: true, x: 272, y: 156, color: "#3f8a5a", legs: "#3b3f4c", side: 1 }
+  ]
+};
+for (const m of Object.values(FAMILIES).flat()) if (m.src) { m.head = new Image(); m.head.src = m.src; }
+function familySprite(id) {
+  // Bez předlohy (děti, muž v klobouku) se kreslí hned, ostatní až po načtení hlavy.
+  const list = FAMILIES[id].filter(m => !m.src || m.head.naturalWidth), n = Math.floor(performance.now() / 90) % 8;
+  return get("fam" + id + list.length + "-" + n, () => wavingGroup(list, n / 8, 348, 172));
+}
 function spriteOf(o) {
   const s = o.seed;
+  if (o.type === "family") return familySprite(o.family);
   if (o.type === "cavalier") { const w = Math.floor(performance.now() / 150) % 2; return get("cav" + w, () => cavalier(w)); }
   if (o.type === "berner") { const w = Math.floor(performance.now() / 170) % 2; return get("bern" + w, () => berner(w)); }
   switch (o.type) {
@@ -147,8 +172,8 @@ let ground, zoom = 1, vw = 0, vh = 0, cam = { x: 0, y: 0 }, pan = null, hx = 0, 
 const fog = document.createElement("canvas"); fog.width = W + 2; fog.height = H + 2;
 const drawn = things.map(o => ({ o, z: o.dy !== undefined ? (o.y + 1) * T - 12 + o.dy : (o.y + o.h) * T - 4 })).sort((a, b) => a.z - b.z);
 
-/* Zvědavci podél cest: 5 s vykukují, 2 s jsou schovaní. Místa se losují při každém načtení. */
-const PEEK = { count: 22, out: 5000, hidden: 2000, ease: 350 };
+/* Zvědavci podél cest: 3 s vykukují, 6 s jsou schovaní. Místa se losují při každém načtení. */
+const PEEK = { count: 22, out: 3000, hidden: 6000, ease: 350 };
 const peekers = placePeekers();
 function placePeekers() {
   const at = new Set(things.flatMap(o => { const l = []; for (let j = 0; j < Math.ceil(o.h); j++) for (let i = 0; i < Math.ceil(o.w); i++) l.push(Math.floor(o.x + i) + "," + (Math.floor(o.y) + j)); return l; }));
@@ -157,7 +182,7 @@ function placePeekers() {
   const spots = [], stops = [...GATES, ...BOOKS.flat(), ...COFFEE, START, GOAL];
   for (const d of drawn) {
     const { type, x, y, w, h } = d.o, bottom = Math.floor(y + h) - 1, left = Math.floor(x), right = Math.ceil(x + w) - 1;
-    if (!road(Math.floor(x + w / 2), bottom) || bottom > H - 3) continue;
+    if (!road(Math.floor(x + w / 2), bottom) || bottom > H - 3 || things.some(f => f.type === "family" && x > f.x - 2 && x < f.x + 5 && Math.abs(bottom - f.y) < 3 || ["berner", "cavalier"].includes(f.type) && Math.hypot(x - f.x, bottom - f.y) < 2.5)) continue;
     if (type === "bush" || type === "crates") spots.push({ d, up: type === "bush" ? 18 : 34, rank: 0 });
     else if (["house", "granary"].includes(type) && y > 1 && !stops.some(p => p[1] >= y - 2 && p[1] < y + 1 && Math.abs(p[0] + .5 - x - w / 2) < 1.6)) spots.push({ d, roof: true, rank: 1 });
     else if (["pine", "leaf", "cottage", "loghouse", "mill", "tower", "townhall", "church", "chapel"].includes(type) && y > 1)
@@ -213,7 +238,7 @@ function paintMini() {
   if (!miniBase) {
     miniBase = document.createElement("canvas"); miniBase.width = W * 8; miniBase.height = H * 8;
     const m = miniBase.getContext("2d"); m.drawImage(ground, 0, 0, W * 8, H * 8);
-    for (const o of things) { m.fillStyle = { house: "#c4573d", granary: "#8a4334", pine: "#28532f", leaf: "#5d7a34", hill: "#8c8068", bush: "#4d8a3a", crates: "#8a5a2c" }[o.type] || (o.type === "ship" ? "#fff6df" : "#a9412c"); m.fillRect(o.x * 8, o.y * 8, o.w * 8 - 1, o.h * 8 - 1); }
+    for (const o of things) { m.fillStyle = { house: "#c4573d", granary: "#8a4334", pine: "#28532f", leaf: "#5d7a34", hill: "#8c8068", bush: "#4d8a3a", crates: "#8a5a2c", family: "#e0a878" }[o.type] || (o.type === "ship" ? "#fff6df" : "#a9412c"); m.fillRect(o.x * 8, o.y * 8, o.w * 8 - 1, o.h * 8 - 1); }
   }
   g.drawImage(miniBase, 0, 0); g.drawImage(fog, 1, 1, W, H, 0, 0, W * 8, H * 8);
   const dot = (p, c, s) => { g.fillStyle = "#000"; g.fillRect(p[0] * 8 + 4 - s - 2, p[1] * 8 + 4 - s - 2, s * 2 + 4, s * 2 + 4); g.fillStyle = c; g.fillRect(p[0] * 8 + 4 - s, p[1] * 8 + 4 - s, s * 2, s * 2); };
@@ -279,7 +304,7 @@ function draw(time) {
     const cx = (o.x + o.w / 2) * T + (o.dx || 0);
     if (cx < cam.x - 260 || cx > cam.x + w + 260 || z < cam.y - 20 || z > cam.y + h + 470) continue;
     list.push([z, () => { const s = spriteOf(o), sway = o.type === "ship" ? Math.sin(time / 900 + o.x + o.y) * 3 : 0;
-      const l = o.type === "house" || o.type === "granary" ? s.ax : s.ax, hide = z > hy + 26 && s.h > 150 && hy > z - s.h + 20 && Math.abs(hx - cx) < l + 10;
+      const l = o.type === "house" || o.type === "granary" ? s.ax : s.ax, hide = o.type !== "family" && z > hy + 26 && s.h > 150 && hy > z - s.h + 20 && Math.abs(hx - cx) < l + 10;
       put(s, cx, z + sway, hide ? .5 : 1); }]);
   }
   for (const p of peekers) {
@@ -287,7 +312,7 @@ function draw(time) {
     if (k > 0 && p.img.naturalWidth && cx > cam.x - 260 && cx < cam.x + w + 260) list.push([z - .5, () => drawPeeker(p, cx, z, k, time)]);
   }
   list.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
-  label("Starý Klíčov", 3.4 * T, 12.1 * T); label("Tlumačov", 62 * T, 7.45 * T);
+  label("Starý Klíčov", 3.4 * T, 14.72 * T); label("Tlumačov", 62 * T, 7.45 * T);
   // cílový prapor
   { const [x, y] = mid(GOAL); ctx.fillStyle = "#4b2a1d"; ctx.fillRect(x - 2, y - 60, 5, 80); ctx.fillStyle = "#c23b2e"; ctx.beginPath(); ctx.moveTo(x + 3, y - 60); ctx.quadraticCurveTo(x + 22, y - 66 + bob, x + 44, y - 56); ctx.lineTo(x + 44, y - 30); ctx.quadraticCurveTo(x + 22, y - 40 + bob, x + 3, y - 32); ctx.fill(); }
   ctx.imageSmoothingEnabled = true; ctx.drawImage(fog, -T, -T, (W + 2) * T, (H + 2) * T);
@@ -475,6 +500,9 @@ function finish() {
   $("endText").textContent = DATA.gift.message;
   $("endGift").innerHTML = /^https:\/\//.test(DATA.gift.url) ? `<a href="${esc(DATA.gift.url)}" target="_blank" rel="noopener">Otevřít vánoční dárek</a>` : "<span>Tady bude odkaz na dárek</span>";
   $("endDogs").replaceChildren(berner(1).c, dachshund(0).c);
+  const fam = $("endFamily"), g = fam.getContext("2d");
+  const wave = () => { if ($("end").hidden) return; g.clearRect(0, 0, fam.width, fam.height); g.drawImage(familySprite("tlumacov").c, 0, 0); setTimeout(wave, 90); };
+  wave();
   const n = S.wrong;
   $("endStats").textContent = `Dnů na cestě: ${S.day}. Prospaných nocí: ${S.day - 1}. Vypitých káv: ${S.cups.length}. Chybných odpovědí: ${n}.`;
 }

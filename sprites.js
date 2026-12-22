@@ -390,6 +390,62 @@ function peeker(head, color) {
   s.w = w; s.h = h; return s;
 }
 
+// Kreslená dětská hlava bez předlohy; (x, y) = brada. hair: "tails" = culíky, "curls" = kudrny.
+function kidHead(g, x, y, k) {
+  const K = "#2b1712", c = k.hairColor, d = shade(c, -.3), blob = (u, v, r) => { g.fillStyle = c; g.strokeStyle = K; g.lineWidth = 2; g.beginPath(); g.arc(x + u, y + v, r, 0, 7); g.fill(); g.stroke(); };
+  if (k.hair === "curls") for (const [u, v, r] of [[-21, -14, 9], [21, -14, 9], [-25, -27, 10], [25, -27, 10], [-19, -40, 10], [19, -40, 10], [0, -46, 11], [-9, -45, 10], [9, -45, 10]]) blob(u, v, r);
+  else for (const e of [-1, 1]) { g.fillStyle = c; g.strokeStyle = K; g.lineWidth = 2; g.beginPath(); g.ellipse(x + e * 27, y - 19, 7, 14, -e * .35, 0, 7); g.fill(); g.stroke(); oval(g, x + e * 22, y - 31, 4, 4, k.color); }
+  g.fillStyle = "#f6c9a4"; g.strokeStyle = K; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 23, 21, 23, 0, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = c; g.beginPath(); g.moveTo(x - 21, y - 24); g.quadraticCurveTo(x - 22, y - 48, x, y - 48); g.quadraticCurveTo(x + 22, y - 48, x + 21, y - 24); g.quadraticCurveTo(x + 14, y - 35, x + 3, y - 36); g.quadraticCurveTo(x - 12, y - 35, x - 21, y - 24); g.fill(); g.stroke();
+  if (k.hair === "curls") for (const [u, v] of [[-13, -38], [-3, -40], [8, -39], [15, -34]]) { g.strokeStyle = d; g.lineWidth = 1.6; g.beginPath(); g.arc(x + u, y + v, 4, 0, 4.6); g.stroke(); }
+  for (const e of [-1, 1]) { oval(g, x + e * 8, y - 21, 3.2, 4, "#2a150c"); oval(g, x + e * 8 - 1, y - 22.6, 1.2, 1.2, "#fff"); oval(g, x + e * 13, y - 13, 4, 2.6, "rgba(235,110,110,.5)"); }
+  g.fillStyle = "#8c2f2a"; g.strokeStyle = K; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 6, y - 12); g.quadraticCurveTo(x, y - 3, x + 6, y - 12); g.closePath(); g.fill(); g.stroke();
+}
+// Kreslená hlava muže v kuželovém slaměném klobouku; (x, y) = brada.
+function strawHatHead(g, x, y) {
+  const K = "#2b1712", skin = "#efc094"; g.strokeStyle = K; g.lineWidth = 2;
+  for (const e of [-1, 1]) { g.fillStyle = skin; g.beginPath(); g.ellipse(x + e * 23, y - 27, 4.5, 7, 0, 0, 7); g.fill(); g.stroke(); }
+  g.fillStyle = grad(g, x - 20, 0, x + 24, 0, "#f6cda5", "#dfa878"); g.beginPath(); g.moveTo(x - 23, y - 44); g.quadraticCurveTo(x - 25, y - 10, x - 9, y - 1); g.quadraticCurveTo(x, y + 2, x + 9, y - 1); g.quadraticCurveTo(x + 25, y - 10, x + 23, y - 44); g.closePath(); g.fill(); g.stroke();
+  for (const e of [-1, 1]) { poly(g, [[x + e * 23, y - 46], [x + e * 16, y - 46], [x + e * 21, y - 30]], "#1f1714"); oval(g, x + e * 9, y - 27, 4.6, 4.2, "#fff"); oval(g, x + e * 9, y - 27, 2.9, 3.6, "#2a150c"); oval(g, x + e * 9 - 1, y - 28.4, 1.1, 1.1, "#fff"); }
+  g.lineWidth = 2.6; g.strokeStyle = "#1f1714"; for (const e of [-1, 1]) { g.beginPath(); g.moveTo(x + e * 4, y - 34); g.quadraticCurveTo(x + e * 10, y - 38, x + e * 15, y - 34); g.stroke(); }
+  g.lineWidth = 1.8; g.strokeStyle = "#a86f45"; g.beginPath(); g.moveTo(x - 1, y - 26); g.quadraticCurveTo(x + 5, y - 17, x - 2, y - 17); g.stroke();
+  g.fillStyle = "#fff"; g.strokeStyle = K; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 10, y - 13); g.quadraticCurveTo(x, y - 11, x + 10, y - 13); g.quadraticCurveTo(x, y - 1, x - 10, y - 13); g.fill(); g.stroke();
+  g.strokeStyle = "#8a5a3a"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 22, y - 42); g.quadraticCurveTo(x - 19, y - 4, x, y + 3); g.quadraticCurveTo(x + 19, y - 4, x + 22, y - 42); g.stroke();
+  g.fillStyle = grad(g, x - 42, 0, x + 42, 0, "#f5dfa2", "#c99b4e"); g.strokeStyle = K; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 78); g.lineTo(x + 43, y - 42); g.quadraticCurveTo(x, y - 32, x - 43, y - 42); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(130,85,30,.6)"; g.lineWidth = 1.2; for (const k of [.35, .6, .82]) { g.beginPath(); g.moveTo(x - 43 * k, y - 78 + 36 * k); g.quadraticCurveTo(x, y - 78 + 47 * k, x + 43 * k, y - 78 + 36 * k); g.stroke(); }
+  for (const u of [-26, -9, 9, 26]) { g.beginPath(); g.moveTo(x, y - 77); g.lineTo(x + u, y - 38.5); g.stroke(); }
+}
+// Mávající skupinka. members: { x, y, img nebo hair nebo strawHat, size, color, legs, skirt }; phase 0–1 = poloha ruky.
+function wavingGroup(members, phase, w, h) {
+  const q = 2, s = sprite(w * q, h * q, w / 2, h - 12, g => {
+    g.scale(q, q); g.lineCap = "round"; g.imageSmoothingQuality = "high";
+    const K = "#2b1712", limb = (pts, c, lw) => { for (const [col, l] of [[K, lw + 3], [c, lw]]) { g.strokeStyle = col; g.lineWidth = l; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } };
+    // nejdřív těla a ruce dospělých, pak jejich hlavy, ať ruka nezakryje sousedovi obličej; děti stojí vpředu
+    const adults = members.filter(m => !m.hair), kids = members.filter(m => m.hair), paint = (m, i, part) => {
+      const kid = !!m.hair, k = kid ? .72 : 1, side = m.side || 1, turn = Math.sin((phase + i * .23) * Math.PI * 2);
+      g.save(); g.translate(m.x, m.y); g.scale(k, k);
+      if (part === "head") {
+        if (m.strawHat) strawHatHead(g, 0, -42);
+        else { const hh = m.size, hw = m.head.naturalWidth / m.head.naturalHeight * hh; g.drawImage(m.head, -hw / 2, -40 - hh, hw, hh); }
+        g.restore(); return;
+      }
+      oval(g, 4, 0, 26, 6, "rgba(20,15,25,.38)");
+      for (const e of [-7, 7]) { limb([[e, -20], [e, -5]], m.legs, 8); oval(g, e * 1.2, -2, 7, 3.6, "#241611"); }
+      limb([[-side * 17, -36], [-side * 23, -19]], shade(m.color, -.15), 8); oval(g, -side * 23.5, -17, 4.6, 4.6, "#efb994");
+      g.fillStyle = grad(g, -20, 0, 20, 0, shade(m.color, .2), shade(m.color, -.25)); g.strokeStyle = K; g.lineWidth = 2; g.beginPath();
+      if (m.skirt) { g.moveTo(-15, -48); g.lineTo(15, -48); g.lineTo(25, -13); g.quadraticCurveTo(0, -7, -25, -13); g.closePath(); } else g.roundRect(-19, -48, 38, 36, 7);
+      g.fill(); g.stroke();
+      // zvednutá ruka se kýve v lokti
+      const ex = side * 33, ey = kid ? -50 : -60, len = kid ? 27 : 40, a = -Math.PI / 2 + side * .25 + turn * .42, hx = ex + Math.cos(a) * len, hy = ey + Math.sin(a) * len;
+      limb([[side * 16, -40], [ex, ey], [hx, hy]], m.color, 8); for (const f of [-.6, -.2, .2, .6]) limb([[hx, hy], [hx + Math.cos(a + f) * 9, hy + Math.sin(a + f) * 9]], "#efb994", 2.6); oval(g, hx, hy, 5.4, 5.4, "#efb994");
+      if (kid) kidHead(g, 0, -42, m);
+      g.restore();
+    };
+    adults.forEach((m, i) => paint(m, i)); adults.forEach((m, i) => paint(m, i, "head")); kids.forEach((m, i) => paint(m, i + 2));
+  });
+  s.w = w; s.h = h; return s;
+}
+
 // Zalesněný kopec Českého lesa.
 function hill(seed) {
   const r = rng(seed);
