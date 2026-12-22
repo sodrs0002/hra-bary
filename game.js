@@ -13,9 +13,8 @@ const book = (i, j) => i + "-" + j;
 const all = TE.flatMap((t, i) => t.lessons.map((l, j) => ({ i, j, id: book(i, j), pos: BOOKS[i][j], ...l })));
 
 /* ---------- stav ---------- */
-const KEY = "barbar-bary-3", LOOK = "barbar-bary-vzhled";
-let look = { ...DATA.hero.look };
-try { Object.assign(look, JSON.parse(localStorage.getItem(LOOK))); } catch {}
+const KEY = "barbar-bary-3";
+const look = DATA.hero.look, heroImg = new Image(); heroImg.src = DATA.hero.face;
 const fresh = () => ({ x: START[0], y: START[1], day: 1, en: 7, max: 7, read: [], beat: 0, cups: [], wrong: 0, seen: "", won: false });
 let S = fresh(), saved = null;
 try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
@@ -132,6 +131,7 @@ function buildTerrain() {
 }
 
 /* ---------- mapa: kreslení ---------- */
+const heroSprite = f => heroImg.naturalWidth ? get("hero" + f, () => figure(look, "", f, heroImg)) : get("hero-" + f, () => figure(look, "", f));
 const cv = $("map"), ctx = cv.getContext("2d"), mini = $("mini");
 let ground, zoom = 1, vw = 0, vh = 0, cam = { x: 0, y: 0 }, pan = null, hx = 0, hy = 0, face = 1, walking = false, busy = true, path = [], frame = 0, miniBase;
 const fog = document.createElement("canvas"); fog.width = W + 2; fog.height = H + 2;
@@ -217,7 +217,7 @@ function draw(time) {
   TE.forEach((t, i) => { if (i >= S.beat) { const [x, y] = mid(GATES[i]); list.push([y + 26, () => {
     put(t.img?.naturalWidth ? get("e" + i, () => enemy(t.img, t.face.body)) : get("t" + i, () => figure(t.look, t.color, 0)), x, y + 26 + Math.sin(time / 600 + i) * .8);
     ctx.font = "700 24px 'Grenze Gotisch', Georgia, serif"; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "#1d1210"; ctx.fillStyle = know() > t.power ? "#a6f07a" : "#ffb09a"; ctx.strokeText(t.power, x, y - 96 + bob); ctx.fillText(t.power, x, y - 96 + bob); }]); } });
-  list.push([hy + 26, () => { const s = get("hero" + (walking ? Math.floor(time / 90) % 4 : 0), () => figure(look, "", walking ? Math.floor(time / 90) % 4 : 0)); ctx.save(); ctx.translate(hx, hy + 26); ctx.scale(face, 1); put(s, 0, walking ? 0 : Math.sin(time / 700)); ctx.restore(); }]);
+  list.push([hy + 26, () => { const s = heroSprite(walking ? Math.floor(time / 90) % 4 : 0); ctx.save(); ctx.translate(hx, hy + 26); ctx.scale(face, 1); put(s, 0, walking ? 0 : Math.sin(time / 700)); ctx.restore(); }]);
   { // jezevčík pobíhá po návsi
     const p = time / 2600, x = (68.2 + Math.sin(p) * 1.3) * T, y = 12.75 * T, s = get("dach" + Math.floor(time / 130) % 2, () => dachshund(Math.floor(time / 130) % 2));
     list.push([y, () => { ctx.save(); ctx.translate(x, y); ctx.scale(Math.cos(p) > 0 ? -1 : 1, 1); put(s, 0, 0); ctx.restore(); }]);
@@ -240,7 +240,7 @@ function draw(time) {
     if (Math.hypot(x - hx, y - hy) > 2.5 * T) { ctx.save(); ctx.translate(hx + Math.cos(a) * (74 + bob), hy - 10 + Math.sin(a) * (74 + bob)); ctx.rotate(a); poly(ctx, [[20, 0], [-10, -13], [-4, 0], [-10, 13]], "#ffe48a", "#1d1210", 3); ctx.restore(); }
   }
   const say = $("say");
-  if (!say.hidden) { const r = say.getBoundingClientRect(), sx = Math.max(6, Math.min(vw - r.width - 6, (hx - cam.x) * zoom - r.width / 2)); say.style.transform = `translate(${sx}px,${Math.max(4, (hy - 74 - cam.y) * zoom - r.height - 12)}px)`; }
+  if (!say.hidden) { const r = say.getBoundingClientRect(), sx = Math.max(6, Math.min(vw - r.width - 6, (hx - cam.x) * zoom - r.width / 2)); say.style.transform = `translate(${sx}px,${Math.max(4, (hy - 104 - cam.y) * zoom - r.height - 12)}px)`; }
 }
 const nearest = () => targets().reduce((a, b) => Math.hypot(b.pos[0] - S.x, b.pos[1] - S.y) < Math.hypot(a.pos[0] - S.x, a.pos[1] - S.y) ? b : a);
 
@@ -331,34 +331,8 @@ function notes() {
   if (busy || walking) return;
   const html = TE.map((t, i) => { const l = all.filter(b => b.i === i && S.read.includes(b.id)); return l.length ? `<h3>${esc(t.subject)}</h3>` + l.map(b => `<details><summary>${esc(b.title)}</summary><p>${esc(b.text)}</p></details>`).join("") : ""; }).join("");
   const e = TE[S.beat], need = e ? `<p>Máš <b>${know()} vědomostí</b>, ${foe(S.beat)} ${esc(e.name)} jich má ${e.power}. ${know() > e.power ? "Můžeš ho vyzvat." : `Knih k přečtení: ${Math.ceil((e.power + 1 - know()) / GAIN)}, každá ti přidá ${GAIN}.`}</p>` : "";
-  return modal("Přečteno " + S.read.length + " z " + all.length, "Zápisník", need + (html || "<p>Zatím je prázdný. Knihy najdeš na mapě, ukazuje k nim žlutá šipka.</p>"), [["Zavřít", 1], ["Změnit vzhled", 2]]).then(v => v === 2 && wardrobe());
+  return modal("Přečteno " + S.read.length + " z " + all.length, "Zápisník", need + (html || "<p>Zatím je prázdný. Knihy najdeš na mapě, ukazuje k nim žlutá šipka.</p>"), [["Zavřít", 1]]);
 }
-/* ---------- vzhled hrdinky ---------- */
-const WARDROBE = [
-  ["style", "Účes", [["braids", "Copy"], ["long", "Dlouhé"], ["bob", "Mikádo"], ["pony", "Culík"], ["bun", "Drdol"], ["short", "Krátké"]]],
-  ["hair", "Barva vlasů", ["#7a4524", "#33241c", "#d9b25f", "#a8431f", "#8d8a90", "#c2457f"]],
-  ["skin", "Pleť", ["#f7d9c0", "#f1c6a0", "#d9a17a", "#a86f4a", "#6e4630"]],
-  ["helmet", "Helma", [["horns", "S rohy"], ["hard", "Stavařská"], ["", "Žádná"]]],
-  ["helmetColor", "Barva helmy", ["#f4f1f2", "#f1b51f", "#d8392c", "#2f6db5", "#3f8a4e"]],
-  ["coat", "Oblečení", ["#8a5a35", "#a8321f", "#1f6f80", "#4b3a6b", "#3f6b3a", "#2f2a3a"]],
-  ["glasses", "Brýle", [[false, "Bez brýlí"], [true, "S brýlemi"]]],
-  ["sleepy", "Výraz", [[true, "Unavený"], [false, "Vyspaný"]]]
-];
-async function wardrobe() {
-  const draw = () => {
-    const f = figure(look, "", 0).c; f.setAttribute("aria-hidden", "true");
-    $("fit").innerHTML = bust(look); $("fit").append(f);
-    document.querySelectorAll("#mBody [data-k]").forEach(b => b.setAttribute("aria-pressed", String(look[b.dataset.k]) === b.dataset.v));
-  };
-  const done = modal("Šatna", "Jak chceš vypadat?", `<div class="ward"><div id="fit"></div><div>` + WARDROBE.map(([k, name, opts]) =>
-    `<fieldset><legend>${name}</legend>` + opts.map((o, i) => Array.isArray(o) ? `<button data-k="${k}" data-v="${o[0]}">${o[1]}</button>` : `<button class="sw" data-k="${k}" data-v="${o}" style="background:${o}" aria-label="${name} ${i + 1}"></button>`).join("") + "</fieldset>").join("") + "</div></div>", [["Hotovo", 1]]);
-  $("mBody").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; const v = b.dataset.v; look[b.dataset.k] = v === "true" ? true : v === "false" ? false : v; draw(); };
-  draw(); await done; $("mBody").onclick = null;
-  try { localStorage.setItem(LOOK, JSON.stringify(look)); } catch {}
-  for (let i = 0; i < 4; i++) delete cache["hero" + i];
-  $("face").innerHTML = bust(look); if (!$("title").hidden) $("heroBig").innerHTML = bust(look);
-}
-
 /* ---------- souboj ---------- */
 function scenery(c, sea, seed, village) { // kulisa z domů na nábřeží
   const w = c.width = c.clientWidth * Math.min(2, devicePixelRatio || 1), h = c.height = c.clientHeight * Math.min(2, devicePixelRatio || 1), g = c.getContext("2d");
@@ -395,10 +369,10 @@ function tail() { // ocásek bubliny končí přesně u úst
   if (b.left > cx) { const y = Math.max(b.top + 34, Math.min(b.bottom - 34, cy)), x = a.right + 14; p.setAttribute("d", `M${b.left + 3} ${y - 17}L${x} ${cy}L${b.left + 3} ${y + 17}`); }
   else { const x = Math.min(b.right - 44, cx + a.width * 2.7), e = a.right + 7; p.setAttribute("d", `M${x - 15} ${b.bottom - 3}Q${x - 6} ${cy - 14} ${e} ${cy}Q${x + 12} ${cy + 4} ${x + 17} ${b.bottom - 3}`); }
 }
-// Trest za špatnou odpověď: pět sekund rákoskou přes helmu.
+// Trest za špatnou odpověď: pět sekund rákoskou přes čepici.
 const CANE = 5000, HIT = 625, REPLY = 3500; // REPLY = čas na přečtení reakce protivníka
 async function caning() {
-  $("victim").innerHTML = bust({ ...look, sleepy: false }); $("cane").hidden = false;
+  $("victim").innerHTML = backBust(); $("cane").hidden = false;
   const words = ["Au!", "Plesk!", "Jauvajs!", "Prásk!", "Už to vím!", "Au, au!", "Budu číst!", "Dost!"];
   for (let i = 0; i < CANE / HIT; i++) {
     await wait(HIT * .4); $("ouch").textContent = pick(words, i); SFX.whack(); await wait(HIT * .6);
@@ -458,7 +432,7 @@ function finish() {
 }
 function begin(state) {
   S = state; seen = new Uint8Array(W * H); if (S.seen) [...S.seen].forEach((c, i) => seen[i] = +c);
-  path = []; pan = null; [hx, hy] = mid([S.x, S.y]); $("title").hidden = $("end").hidden = true; $("face").innerHTML = bust(look);
+  path = []; pan = null; [hx, hy] = mid([S.x, S.y]); $("title").hidden = $("end").hidden = true; $("face").innerHTML = heroBust(DATA.hero.face);
   resize(); cam.x = hx - vw / zoom / 2; cam.y = hy - vh / zoom / 2; clampCam(cam); reveal(S.x, S.y); hud(); busy = false;
   if (S.won) finish();
 }
@@ -471,11 +445,11 @@ async function start() {
   say("Ještě pět minut… No dobře, jdu.");
 }
 function titleScreen() {
-  $("title").hidden = false; scenery($("poster"), true, 7); $("heroBig").innerHTML = bust(look);
+  $("title").hidden = false; scenery($("poster"), true, 7); $("heroBig").innerHTML = heroBust(DATA.hero.face);
   const cont = saved && (saved.read?.length || saved.day > 1);
   $("tActions").innerHTML = (cont ? '<button id="contBtn">Pokračovat</button>' : "") + `<button id="newBtn"${cont ? ' class="quiet"' : ""}>${cont ? "Nová hra" : "Vyrazit na cestu"}</button>`;
   if (cont) $("contBtn").onclick = () => begin(saved);
-  $("newBtn").onclick = async () => { await wardrobe(); start(); };
+  $("newBtn").onclick = start;
 }
 
 /* ---------- ovládání ---------- */
@@ -499,7 +473,6 @@ addEventListener("keydown", e => {
   if (!m || busy || walking) return;
   e.preventDefault(); const x = S.x + m[0], y = S.y + m[1]; if (block[y]?.[x] !== 0) return; path = [[x, y]]; go();
 });
-$("face").onclick = () => { if (!busy && !walking) wardrobe(); };
 $("sleepBtn").onclick = sleep; $("notesBtn").onclick = notes;
 $("soundBtn").onclick = () => { sound = !sound; $("soundBtn").textContent = sound ? "Zvuk zapnutý" : "Zvuk vypnutý"; $("soundBtn").setAttribute("aria-pressed", sound); };
 $("againBtn").onclick = () => { $("end").hidden = true; saved = null; start(); };
