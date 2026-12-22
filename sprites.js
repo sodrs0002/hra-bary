@@ -301,6 +301,26 @@ function berner(wag) {
     g.fillStyle = "#e8657a"; g.beginPath(); g.ellipse(18, 45, 4, 6 + wag, 0, 0, 7); g.fill();
   });
 }
+// Hnědobílý kavalír s dlouhýma ušima, hledí doleva. wag = 0/1.
+function cavalier(wag) {
+  return sprite(92, 74, 44, 67, g => {
+    const W = "#fbf4e6", S = "#dccdb4", R = "#a9572a", D = "#7c3a18"; g.lineCap = "round";
+    oval(g, 48, 67, 32, 6, "rgba(20,15,25,.38)");
+    g.strokeStyle = S; g.lineWidth = 11; g.beginPath(); g.moveTo(68, 40); g.quadraticCurveTo(82, 38 - wag * 5, 81, 24 - wag * 7); g.stroke();
+    g.strokeStyle = W; g.lineWidth = 7; g.stroke(); oval(g, 81, 22 - wag * 7, 5, 7, W);
+    for (const [x, c] of [[41, S], [66, S], [33, W], [59, W]]) { box(g, x - 4, 46, 8, 17, c); g.fillStyle = c; g.beginPath(); g.roundRect(x - 7, 60, 12, 7, 3); g.fill(); }
+    g.fillStyle = grad(g, 0, 26, 0, 56, W, S); g.beginPath(); g.ellipse(50, 42, 25, 14, 0, 0, 7); g.fill();
+    g.save(); g.clip(); oval(g, 48, 32, 11, 9, R); oval(g, 70, 38, 10, 13, R); g.restore();
+    oval(g, 31, 43, 9, 12, W); for (const x of [26, 31, 36]) poly(g, [[x - 4, 48], [x + 4, 48], [x, 58]], W);
+    oval(g, 26, 22, 16, 15, R); // hlava, lysina a čenich
+    poly(g, [[19, 7], [26, 8], [25, 26], [17, 26]], W); oval(g, 17, 28, 10, 7.5, W); oval(g, 9, 24.5, 3.8, 3, "#1d1210");
+    g.strokeStyle = "#8a6a55"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(9, 28); g.quadraticCurveTo(13, 33, 19, 31); g.stroke();
+    g.fillStyle = "#e8657a"; g.beginPath(); g.ellipse(14, 34, 3, 4 + wag, 0, 0, 7); g.fill();
+    oval(g, 24, 21, 3.4, 3.8, "#2a150c"); oval(g, 23, 19.6, 1.2, 1.2, "#fff");
+    oval(g, 38, 26, 7.5, 15, D); oval(g, 37, 24, 6, 13, "#93481f"); for (const x of [33, 38, 43]) oval(g, x, 38, 3.2, 5, D);
+    g.strokeStyle = "#c2753f"; g.lineWidth = 1.5; for (const x of [35, 39]) { g.beginPath(); g.moveTo(x, 16); g.quadraticCurveTo(x - 3, 25, x, 34); g.stroke(); }
+  });
+}
 // Malý jezevčík, hledí doleva. step = 0/1.
 function dachshund(step) {
   return sprite(84, 52, 40, 45, g => {
