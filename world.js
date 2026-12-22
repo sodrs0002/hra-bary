@@ -70,6 +70,12 @@ const COFFEE = [[8, 18], [18, 19], [30, 19], [41, 20], [40, 4], [61, 13], [50, 1
   }
 }
 
+// Rodinky: ve Starém Klíčově se loučí, v Tlumačově vítají.
+for (const [family, x, y, h] of [["klicov", 1, 11, 1.45], ["tlumacov", 64, 10, .85]]) {
+  for (let j = y; j < y + h; j++) for (let i = x; i < x + 4; i++) block[j][i] = 1;
+  things.push({ type: "family", family, x, y, w: 4, h });
+}
+
 // Úkryty navíc: keře v trávě a bedny ve městě. Nesmějí prodloužit žádnou cestu.
 {
   const r = rng(2024), stops = [START, ...BOOKS.flat(), ...COFFEE, ...GATES, GOAL], open = () => false;
