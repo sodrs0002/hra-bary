@@ -440,7 +440,7 @@ function figure(look, color, frame, head) {
     else { box(g, 36, 46, 4, 18, look.tie || look.scarf || "#eee"); }
     g.strokeStyle = shade(look.coat, -.1); g.lineWidth = 7; g.beginPath(); g.moveTo(26, 51); g.lineTo(21 - s * .5, 66); g.moveTo(50, 51); g.lineTo(55 + s * .5, 66); g.stroke();
     oval(g, 21 - s * .5, 68, 4, 4, look.skin); oval(g, 55 + s * .5, 68, 4, 4, look.skin);
-    if (head) { const hh = 74, hw = head.naturalWidth / head.naturalHeight * hh; g.drawImage(head, 38 - hw * .46, 52 - hh, hw, hh); return; }
+    if (head) { const hh = 74, hw = head.naturalWidth / head.naturalHeight * hh; g.drawImage(head, 38 - hw * .47, 52 - hh, hw, hh); return; }
     if (["braids", "long", "bob"].includes(look.style)) { g.strokeStyle = look.hair; g.lineWidth = 7; g.beginPath(); const l = look.style === "bob" ? 44 : 54; g.moveTo(25, 30); g.lineTo(23, l); g.moveTo(51, 30); g.lineTo(53, l); g.stroke(); }
     oval(g, 38, 30, 16, 17, "#2b1a14"); oval(g, 38, 30, 14.5, 15.5, look.skin);
     if (look.beard) { g.fillStyle = look.style === "bald" ? "#d9d4ca" : look.hair; g.beginPath(); g.arc(38, 33, 13.5, .1, 3.04); g.fill(); }
@@ -488,16 +488,18 @@ function heroBust(src) {
   return `<svg viewBox="0 0 300 340" class="bust" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a97b56"/><stop offset="1" stop-color="#50341f"/></linearGradient></defs>
   <path d="M14 344Q14 272 84 256L150 246L216 256Q286 272 286 344Z" fill="url(#${id})" ${o}/>
   <path d="M44 272Q58 244 82 258Q98 240 118 258Q134 246 150 264Q168 246 184 258Q202 240 218 258Q244 244 256 272Q260 302 230 296Q206 314 186 298Q150 318 114 298Q92 314 70 296Q40 302 44 272Z" fill="#e4d4b8" ${o}/>
-  <image href="${src}" x="52" y="2" width="196" height="276" preserveAspectRatio="xMidYMax meet"/></svg>`;
+  <image href="${src}" x="54" y="4" width="196" height="272" preserveAspectRatio="xMidYMax meet"/></svg>`;
 }
 // Postavička zezadu pro gag s rákoskou, záměrně bez obličeje.
 function backBust() {
   const o = 'stroke="#2b1712" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
-  const rib = [-54, -36, -18, 0, 18, 36, 54].map(x => `<path d="M${150 + x} 196Q${150 + x * 1.05} 110 ${150 + x * .45} 62" fill="none" stroke="#cfc4b2" stroke-width="4"/>`).join("");
   return `<svg viewBox="0 0 300 340" class="bust" aria-hidden="true"><path d="M14 344Q14 262 84 246L150 236L216 246Q286 262 286 344Z" fill="#7c5231" ${o}/><path d="M150 292V340" ${o}/>
   <path d="M44 262Q58 234 82 248Q98 230 118 248Q134 236 150 254Q168 236 184 248Q202 230 218 248Q244 234 256 262Q260 292 230 286Q206 304 186 288Q150 308 114 288Q92 304 70 286Q40 292 44 262Z" fill="#e4d4b8" ${o}/>
-  <path d="M92 190Q94 246 150 250T208 190Z" fill="#33241c" ${o}/>
-  <path d="M76 196Q70 60 150 52T224 196Z" fill="#f6efe2" ${o}/>${rib}<path d="M70 176Q150 162 230 176Q238 200 230 216Q150 202 70 216Q62 198 70 176Z" fill="#ece2d0" ${o}/></svg>`;
+  <ellipse cx="80" cy="206" rx="12" ry="16" fill="#c68c62" ${o}/><ellipse cx="220" cy="206" rx="12" ry="16" fill="#b07850" ${o}/>
+  <path d="M86 186Q70 262 92 304Q150 324 208 304Q230 262 214 186Z" fill="#3f2618" ${o}/><path d="M108 214Q98 262 110 300M136 216Q132 266 138 306M166 216Q170 266 164 306M192 214Q202 262 190 300" fill="none" stroke="#6b4530" stroke-width="4" stroke-linecap="round"/>
+  <path d="M72 184Q66 44 150 40T228 184Q150 206 72 184Z" fill="#f2b920" ${o}/><path d="M196 62Q222 100 222 178L200 184Q208 110 182 52Z" fill="#8a5208" opacity=".28"/>
+  <path d="M96 84Q84 110 84 146" fill="none" stroke="#fff2b8" stroke-width="8" stroke-linecap="round" opacity=".85"/><path d="M136 41H164L168 192H132Z" fill="#dc9d18" ${o}/>
+  <path d="M64 176Q150 200 236 176Q242 186 234 198Q150 222 66 198Q58 186 64 176Z" fill="#ffd04a" ${o}/></svg>`;
 }
 
 // Velký portrét zepředu (SVG). Ústa mají třídu .mouth, od nich vede bublina.
