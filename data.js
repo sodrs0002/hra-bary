@@ -4,11 +4,11 @@ const DATA = {
     name: "Barbar Bary",
     look: { hero: true, sleepy: true, skin: "#f1c6a0", hair: "#7a4524", style: "braids", helmet: "horns", helmetColor: "#f4f1f2", coat: "#8a5a35", glasses: false },
     tired: ["Dál ani krok. Kde je postel?", "Zavřu oči jen na pět minut…", "Baterky na nule, statika padá.", "Spánek je taky nosná konstrukce."],
-    sleep: ["Zdá se jí o betonu, který tuhne sám.", "Budík odložen. Potřetí.", "Chrápe v rytmu zhutňovací desky.", "Ve snu má hotovou diplomku.", "Spí jako základová deska."],
+    sleep: ["Zdá se ti o betonu, který tuhne sám.", "Budík odložen. Potřetí.", "Chrápeš v rytmu zhutňovací desky.", "Ve snu máš hotovou diplomku.", "Spíš jako základová deska."],
     wake: [
       { steps: 7, text: "Vyspaná? Skoro." },
       { steps: 8, text: "Dneska to půjde. Chvíli." },
-      { steps: 6, text: "Zaspala, dnes to bude kratší." },
+      { steps: 6, text: "Zaspala jsi, dnes to bude kratší." },
       { steps: 7, text: "Ještě pět minut… tak jo, jdeme." }
     ]
   },
@@ -19,7 +19,7 @@ const DATA = {
     message: "Došla jsi až do Tlumačova, přečetla všechny knihy a porazila všechny nepřátele. Tady je tvůj vánoční dárek."
   },
 
-  // Protivníci v pořadí, v jakém je Bary potká.
+  // Protivníci v pořadí, v jakém je hráčka potká.
   enemies: [
     {
       name: "Kuřecí Vejvar", subject: "Zděné konstrukce", color: "#2f6db5",
