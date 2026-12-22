@@ -4,13 +4,13 @@ const DATA = {
     name: "Barbar Bary",
     face: "tvare/bary.webp",
     look: { hero: true, sleepy: true, skin: "#c68c62", hair: "#3f2618", style: "braids", helmet: "horns", helmetColor: "#f4f1f2", coat: "#8a5a35", glasses: false },
-    tired: ["Dál ani krok. Kde je postel?", "Zavřu oči jen na pět minut…", "Baterky na nule, statika padá.", "Spánek je taky nosná konstrukce."],
-    sleep: ["Zdá se ti o betonu, který tuhne sám.", "Budík odložen. Potřetí.", "Chrápeš v rytmu zhutňovací desky.", "Ve snu máš hotovou diplomku.", "Spíš jako základová deska."],
+    tired: ["Achjooo, už bych dala spink", "Zavřu oči jen na pět minut…", "Baterky na nule, statika spánku se hroutí.", "Spánek je přeci stejně důležitej jako nosná konstrukce."],
+    sleep: ["Zdá se ti o turbozrajícím betonu", "Budík odložen. Po osmé.", "Chrápeš v rytmu Leošovy symfonie.", "Ve snu máš hotovou bakalářku.", "Už jsi vytuhlá jako základová deska."],
     wake: [
       { steps: 7, text: "Vyspaná? Skoro." },
       { steps: 8, text: "Dneska to půjde. Chvíli." },
       { steps: 6, text: "Zaspala jsi, dnes to bude kratší." },
-      { steps: 7, text: "Ještě pět minut… tak jo, jdeme." }
+      { steps: 7, text: "Ještě pět minut… možná pět hodin" }
     ]
   },
 
@@ -27,10 +27,10 @@ const DATA = {
       face: { head: "tvare/vejvar-hlava.webp", body: "suit", src: "tvare/vejvar.webp", w: 616, h: 610, mouth: [308, 414] },
       look: { skin: "#f0b58e", hair: "#aeb4bd", style: "bald", glasses: true, coat: "#23568f", tie: "#1d2230" },
       hello: "Vítejte u mého talíře, tedy mostu. Bez pořádného základu nebude ani vývar, ani zeď.",
-      weak: "Zatím jste jen teplá voda. Vraťte se, až to pustí chuť.",
+      weak: "Zatím jste jen teplá voda. Vraťte se, až trochu zkoncentrujete vědomosti.",
       right: ["Silné jako vývar od babičky!", "Převázáno jedna báseň.", "Tahle odpověď má šťávu."],
-      wrong: ["To je pytlíková polévka, ne odpověď.", "Tohle zdivo by spadlo do nudlí.", "Moc vody, málo masa."],
-      lost: "Dovařil jsem. Most je váš, a vezměte si nudle.",
+      wrong: ["To je stejně nahovno jako pytlíková polévka.", "Kdyby bylo zdivo stejně kvalitní, jako tvá odpověď, už by spadlo do nudlí", "Moc vody, málo masa."],
+      lost: "Dovařil jsem. Most je váš! A nezapomeňte si nudle!",
       lessons: [
         { title: "Proč se zdivo převazuje",
           text: "Zdivo tvoří zdicí prvky spojené maltou. Svislé spáry v sousedních vrstvách nesmějí ležet nad sebou, jinak se stěna chová jako řada samostatných sloupků. Převazba roznáší zatížení a drží stěnu pohromadě. Podle Eurokódu 6 mají prvky vysoké nejvýše 250 mm přesahovat aspoň o 0,4násobek své výšky, nejméně však o 40 mm.",
@@ -50,8 +50,8 @@ const DATA = {
       name: "Kabát", subject: "Betonové konstrukce", color: "#b0453a",
       face: { head: "tvare/kabat-hlava.webp", body: "vest", src: "tvare/kabat.webp", w: 616, h: 638, mouth: [287, 446] },
       look: { skin: "#efb48f", hair: "#8a5a35", style: "short", beard: true, helmet: "hard", helmetColor: "#e2382c", vest: true, coat: "#c9e01f" },
-      hello: "Helmu máte, to je dobrý začátek. Teď uvidíme, jestli je pod ní i beton.",
-      weak: "Ještě jste nezatvrdla. Oblečte si pár znalostí a přijďte zas.",
+      hello: "Helmu máte, to je dobrý začátek. Teď uvidíme, jestli pod ní máte i místo mozku betonovou kosku",
+      weak: "Ještě jsem z vás neztvrdnul (haha). Oblečte si pár znalostí a přijďte zas.",
       right: ["Pevnostní třída nejvyšší!", "Dobře zhutněno.", "Tohle odbedním bez obav."],
       wrong: ["Štěrkové hnízdo. A ne v betonu.", "Tohle by prasklo ještě v bednění.", "Kdo vám do hlavy dolil vodu?"],
       lost: "Kabát na věšák, vyhrála jste. Projděte.",
@@ -74,10 +74,10 @@ const DATA = {
       name: "Krysa", subject: "Ocelové konstrukce", color: "#5d6b78",
       face: { head: "tvare/krysa-hlava.webp", body: "shirt", src: "tvare/krysa.webp", w: 616, h: 594, mouth: [306, 385] },
       look: { skin: "#edb794", hair: "#6b4028", style: "bald", beard: true, glasses: true, coat: "#6f9be0", tie: "#5583cc" },
-      hello: "Dál se dostane jen ten, kdo se neohne. Ani pod tlakem.",
+      hello: "Dál se dostane jen ten, kdo se neohne.",
       weak: "Na mé otázky jste zatím moc tenký plech. Dočtěte a vraťte se.",
       right: ["Pevná jako S355!", "Svar bez vady.", "To drží, ani šroub nepovolil."],
-      wrong: ["Slyším boulení stojiny.", "Tenhle spoj bych nepodepsal.", "Vybočila jste. A dost."],
+      wrong: ["Slyším boulení stojiny.", "Tenhle spoj bych nepodepsal.", "Vybočila jste. A to dost."],
       lost: "Dosáhl jsem meze kluzu. Lávka je volná.",
       lessons: [
         { title: "Co prozradí značka S235",
@@ -98,10 +98,10 @@ const DATA = {
       name: "Pašour", subject: "Pozemní stavby a stavební fyzika", color: "#3f7d4e",
       face: { head: "tvare/pasour-hlava.webp", body: "sweater", src: "tvare/pasour.webp", w: 616, h: 585, mouth: [308, 381] },
       look: { skin: "#f0c3a0", hair: "#33281f", style: "short", glasses: true, coat: "#20242f" },
-      hello: "Tak jste došla až ke mně. Teď teprve začíná pořádný souboj. Kalkulačku můžete, naději taky.",
+      hello: "Dobrý deen?! Tak jste došla až ke mně. Teď teprve začíná pořádný souboj. Kalkulačku použít můžete, naději ale ani tak nemáte.",
       weak: "S tímhle ke mně nechoďte. Čtyři knihy, všechny, a pak si promluvíme.",
       right: ["Hm. Správně.", "To jsem nečekal. Dál.", "Dobře. Zatím.", "I tohle víte?"],
-      wrong: ["Tudy uniká teplo. A body.", "Odvolání se nepřipouští.", "Tohle by nezachránila ani parozábrana."],
+      wrong: ["Tudy uniká teplo. Ale ne tolik jako body.", "Odvolání se nepřipouští.", "Tohle by nezachránila ani parozábrana."],
       lost: "Uznávám porážku. Tlumačov je za kopcem, běžte si pro dárek!",
       lessons: [
         { title: "Součinitel U do posledního odporu",
