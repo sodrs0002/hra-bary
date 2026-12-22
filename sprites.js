@@ -356,6 +356,40 @@ function leaf(seed) {
     }
   });
 }
+// Keř, za kterým se dá schovat.
+function bush(seed) {
+  return sprite(104, 70, 52, 60, g => {
+    const r = rng(seed * 37 + 5), c = ["#3f7a34", "#4d8a3a", "#5b7f33"][seed % 3];
+    oval(g, 56, 60, 44, 8, "rgba(20,15,25,.36)");
+    for (const [x, y, q] of [[24, 44, 19], [80, 45, 18], [52, 48, 22], [38, 30, 19], [66, 30, 19]]) oval(g, x, y, q, q * .86, shade(c, -.38));
+    for (const [x, y, q] of [[24, 42, 16], [80, 43, 15], [52, 46, 19], [38, 28, 16], [66, 28, 16]]) oval(g, x, y, q, q * .86, c);
+    for (let i = 0; i < 26; i++) oval(g, 14 + r() * 76, 18 + r() * 34, 3.4, 2.4, shade(c, r() * .45 - .12));
+    if (seed % 2) for (let i = 0; i < 9; i++) oval(g, 16 + r() * 72, 20 + r() * 32, 2.6, 2.6, "#d8433a");
+  });
+}
+// Bedny a sud na dlažbě.
+function crates() {
+  return sprite(100, 84, 50, 76, g => {
+    const crate = (x, y, w, h) => { box(g, x, y, w, h, "#2b1712"); box(g, x + 2, y + 2, w - 4, h - 4, "#b98242"); g.strokeStyle = "#7c4f22"; g.lineWidth = 4; g.strokeRect(x + 5, y + 5, w - 10, h - 10); g.beginPath(); g.moveTo(x + 6, y + h - 6); g.lineTo(x + w - 6, y + 6); g.stroke(); };
+    oval(g, 54, 76, 46, 7, "rgba(20,15,25,.36)");
+    crate(8, 34, 42, 42); crate(18, 8, 28, 28);
+    g.fillStyle = grad(g, 52, 0, 92, 0, "#a66a35", "#6c3e1c"); g.strokeStyle = "#2b1712"; g.lineWidth = 2; g.beginPath(); g.moveTo(56, 30); g.quadraticCurveTo(48, 53, 56, 76); g.lineTo(88, 76); g.quadraticCurveTo(96, 53, 88, 30); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "#59636c"; g.lineWidth = 4; for (const [y, e] of [[40, 0], [66, 0]]) { g.beginPath(); g.moveTo(54 - e, y); g.lineTo(90 + e, y); g.stroke(); }
+    g.lineWidth = 2; g.strokeStyle = "#2b1712"; g.fillStyle = "#c08a52"; g.beginPath(); g.ellipse(72, 30, 16, 5, 0, 0, 7); g.fill(); g.stroke();
+  });
+}
+// Zvědavec, který vykukuje: hlava z obrázku na kreslených ramenou. Kreslí se 3× jemněji.
+function peeker(head, color) {
+  const w = 84, h = 112, q = 3, s = sprite(w * q, h * q, 42, 110, g => {
+    g.scale(q, q); g.lineCap = "round"; g.imageSmoothingQuality = "high";
+    const K = "#2b1712", x = 42;
+    g.fillStyle = grad(g, x - 20, 0, x + 20, 0, shade(color, .2), shade(color, -.25)); g.strokeStyle = K; g.lineWidth = 2;
+    g.beginPath(); g.roundRect(x - 21, 64, 42, 50, 10); g.fill(); g.stroke();
+    const hh = 72, hw = head.naturalWidth / head.naturalHeight * hh; g.drawImage(head, x - hw / 2, 2, hw, hh);
+  });
+  s.w = w; s.h = h; return s;
+}
+
 // Zalesněný kopec Českého lesa.
 function hill(seed) {
   const r = rng(seed);
