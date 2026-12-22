@@ -88,3 +88,4 @@ fieldset .sw{width:44px;padding:0}fieldset .sw[aria-pressed=true]{box-shadow:0 0
 .st{position:absolute;top:4%;left:48%;font-size:34px;font-style:normal;color:#ffe48a;animation:star .625s infinite}.st:nth-of-type(2){--x:-120px;--y:-50px}.st:nth-of-type(3){--x:90px;--y:-70px}.st:nth-of-type(1){--x:-40px;--y:-90px}
 @keyframes star{0%,38%{opacity:0;transform:none}44%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(160deg)}}
 #cane .left{width:min(100%,460px);height:14px;border:2px solid var(--brass);border-radius:7px;background:#1d0a08;overflow:hidden}.left i{display:block;height:100%;background:var(--brass);transform-origin:0 50%;animation:left 5s linear forwards}@keyframes left{to{transform:scaleX(0)}}
+#mBody p+p{margin-top:12px}.how{display:flex;gap:16px;align-items:center;margin-bottom:12px}.how img{width:76px;flex:none}.no{color:#b3271a;font-weight:700}.yes{color:#2c7a2f;font-weight:700}

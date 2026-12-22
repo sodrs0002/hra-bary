@@ -300,7 +300,7 @@ async function sleep() {
   $("night").hidden = false; SFX.sleep();
   await wait(4500); // noc trvá celkem 6 s
   S.day++; S.en = S.max = w.steps; save(); hud();
-  $("nightDay").textContent = "Den " + S.day; $("nightText").textContent = `${w.text} Dnes ujde ${w.steps} kroků.`;
+  $("nightDay").textContent = "Den " + S.day; $("nightText").textContent = `${w.text} Dnes ujdeš ${w.steps} kroků.`;
   await wait(1500);
   $("night").hidden = true; busy = false;
   if (path.length) go();
@@ -329,7 +329,8 @@ async function readBook(b) {
 function notes() {
   if (busy || walking) return;
   const html = TE.map((t, i) => { const l = all.filter(b => b.i === i && S.read.includes(b.id)); return l.length ? `<h3>${esc(t.subject)}</h3>` + l.map(b => `<details><summary>${esc(b.title)}</summary><p>${esc(b.text)}</p></details>`).join("") : ""; }).join("");
-  return modal("Přečteno " + S.read.length + " z " + all.length, "Zápisník", html || "<p>Zatím je prázdný. Knihy najdeš na mapě, ukazuje k nim žlutá šipka.</p>", [["Zavřít", 1], ["Změnit vzhled", 2]]).then(v => v === 2 && wardrobe());
+  const e = TE[S.beat], need = e ? `<p>Máš <b>${know()} vědomostí</b>, ${foe(S.beat)} ${esc(e.name)} jich má ${e.power}. ${know() > e.power ? "Můžeš ho vyzvat." : `Knih k přečtení: ${Math.ceil((e.power + 1 - know()) / GAIN)}, každá ti přidá ${GAIN}.`}</p>` : "";
+  return modal("Přečteno " + S.read.length + " z " + all.length, "Zápisník", need + (html || "<p>Zatím je prázdný. Knihy najdeš na mapě, ukazuje k nim žlutá šipka.</p>"), [["Zavřít", 1], ["Změnit vzhled", 2]]).then(v => v === 2 && wardrobe());
 }
 /* ---------- vzhled hrdinky ---------- */
 const WARDROBE = [
@@ -348,7 +349,7 @@ async function wardrobe() {
     $("fit").innerHTML = bust(look); $("fit").append(f);
     document.querySelectorAll("#mBody [data-k]").forEach(b => b.setAttribute("aria-pressed", String(look[b.dataset.k]) === b.dataset.v));
   };
-  const done = modal("Šatna", "Jak vypadá Barbar Bary?", `<div class="ward"><div id="fit"></div><div>` + WARDROBE.map(([k, name, opts]) =>
+  const done = modal("Šatna", "Jak chceš vypadat?", `<div class="ward"><div id="fit"></div><div>` + WARDROBE.map(([k, name, opts]) =>
     `<fieldset><legend>${name}</legend>` + opts.map((o, i) => Array.isArray(o) ? `<button data-k="${k}" data-v="${o[0]}">${o[1]}</button>` : `<button class="sw" data-k="${k}" data-v="${o}" style="background:${o}" aria-label="${name} ${i + 1}"></button>`).join("") + "</fieldset>").join("") + "</div></div>", [["Hotovo", 1]]);
   $("mBody").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; const v = b.dataset.v; look[b.dataset.k] = v === "true" ? true : v === "false" ? false : v; draw(); };
   draw(); await done; $("mBody").onclick = null;
@@ -462,7 +463,10 @@ function begin(state) {
 }
 async function start() {
   begin(fresh()); save();
-  await modal("Starý Klíčov, den první", "Probudila ses. Skoro.", "<p>Tvůj dárek čeká v Tlumačově. Cestu ale hlídají čtyři nepřátelé a pustí tě jen tehdy, když budeš vědět víc než oni.</p><p><b>A pozor: Barbar Bary má velice ráda spánek.</b> Průchod mapou tím bude ztížený, protože po pár krocích pokaždé usne.</p><ul><li>Žlutá šipka ukazuje k nejbližší knize. Každá přečtená přidá vědomosti.</li><li>Ťukni na místo na mapě a druhým ťuknutím vyraz. Na počítači fungují i šipky.</li><li>Když dojde energie, musíš jít spát. Káva na mapě přidá čtyři kroky.</li></ul>", [["Vyrazit", 1]]);
+  const t = TE[0], n = t.lessons.length;
+  await modal("Starý Klíčov, den první", "Probudila ses. Skoro.", "<p>Jsi Barbar Bary a v Tlumačově na tebe čeká dárek. Cestu ti ale hlídají čtyři nepřátelé.</p><p><b>A pozor: velice ráda spíš.</b> Průchod mapou to pro tebe ztíží, protože po pár krocích pokaždé usneš.</p>", [["Jak je porazím?", 1]]);
+  await modal("Jak porazíš nepřátele", "Sbírej vědomosti", `<div class="how"><img alt="" src="${bookSprite(t.color).c.toDataURL()}"><p><b>Každá přečtená kniha ti přidá ${GAIN} vědomostí.</b> Knihy leží na mapě a ukazuje k nim žlutá šipka.</p></div><p>Každý nepřítel má nad hlavou číslo. Do souboje tě pustí, až budeš mít vědomostí víc než on. <span class="no">Červené číslo</span> znamená, že musíš ještě číst, <span class="yes">zelené</span>, že na něj máš.</p><p>První nepřítel má ${t.power} vědomostí. Přečti ${n} knihy, budeš mít ${n * GAIN} a můžeš ho vyzvat. Ptát se bude na to, co v nich stálo.</p>`, [["Rozumím", 1]]);
+  await modal("Jak se hýbeš po mapě", "Dva ťuky a jdeš", "<ul><li>Prvním ťuknutím na mapu naplánuješ cestu, druhým na stejné místo vyrazíš. Na počítači můžeš použít i šipky.</li><li>Každý krok tě stojí energii. Když ti dojde, musíš jít spát.</li><li>Káva ti přidá čtyři kroky.</li><li>V Zápisníku si můžeš přečtené knihy projít znovu.</li></ul>", [["Vyrazit", 1]]);
   say("Ještě pět minut… No dobře, jdu.");
 }
 function titleScreen() {
