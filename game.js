@@ -204,15 +204,36 @@ function peekAmount(p, time) { // 0 = schovaný, 1 = celý venku
   const t = (time + p.phase) % (PEEK.out + PEEK.hidden), k = Math.max(0, Math.min(1, t / PEEK.ease, (PEEK.out - t) / PEEK.ease));
   return k * k * (3 - 2 * k);
 }
+function peekPose(p, x, z, k, time) { // kde má zvědavec nohy a jak je nakloněný
+  const wob = Math.sin(time / 380 + p.phase) * .035;
+  if (p.deck) return { x, y: z - 12 + (1 - k) * 90, rot: wob };
+  if (p.roof) return { x, y: z - spriteOf(p.d.o).ay + 58 + (1 - k) * 90, rot: wob };
+  if (p.side) { const reach = ["pine", "leaf"].includes(p.d.o.type) ? 24 : p.d.o.w * T / 2 - 14; return { x: x + p.side * (reach + 14) * k, y: z + (1 - k) * 114, rot: p.side * .16 * k + wob }; }
+  return { x, y: z - p.up + (1 - k) * 114, rot: wob };
+}
 function drawPeeker(p, x, z, k, time) {
-  const s = get("kuk" + p.id, () => peeker(p.img, p.color)), o = spriteOf(p.d.o), wob = Math.sin(time / 380 + p.phase) * .035;
+  const s = get("kuk" + p.id, () => peeker(p.img, p.color)), at = peekPose(p, x, z, k, time);
   ctx.save();
   if (!p.roof) { ctx.beginPath(); ctx.rect(x - 400, z - 600, 800, p.deck ? 563 : 598); ctx.clip(); } // co klesne pod zem nebo do podpalubí, není vidět
-  if (p.deck) { ctx.translate(x, z - 12 + (1 - k) * 90); ctx.rotate(wob); }
-  else if (p.roof) { ctx.translate(x, z - o.ay + 58 + (1 - k) * 90); ctx.rotate(wob); }
-  else if (p.side) { const reach = ["pine", "leaf"].includes(p.d.o.type) ? 24 : p.d.o.w * T / 2 - 14; ctx.translate(x + p.side * (reach + 14) * k, z + (1 - k) * 114); ctx.rotate(p.side * .16 * k + wob); }
-  else { ctx.translate(x, z - p.up + (1 - k) * 114); ctx.rotate(wob); }
+  ctx.translate(at.x, at.y); ctx.rotate(at.rot);
   put(s, 0, 0); ctx.restore();
+}
+function peekBubble(p, x, z, k, time) { // bublina u pusy, jen když je zvědavec skoro celý venku
+  const a = Math.max(0, (k - .6) / .4), at = peekPose(p, x, z, k, time), w = 104, h = 38, up = 50;
+  if (!a) return;
+  if (!p.say) { // strana, kde bublina nezakryje knihu, kávu ani protivníka a vejde se na mapu
+    const free = e => { const u = at.x + e * 84, v = at.y - 74; return u < 60 || u > W * T - 60 ? -1 : Math.min(140, ...[...GATES, ...BOOKS.flat(), ...COFFEE].map(q => Math.hypot(q[0] * T + 32 - u, q[1] * T + 10 - v))) + (e === p.side ? 30 : 0); };
+    p.say = free(-1) > free(1) ? -1 : 1;
+  }
+  const e = p.say;
+  ctx.save(); ctx.translate(at.x + Math.sin(at.rot) * up + e * 13, at.y - up); ctx.scale(a, a); ctx.globalAlpha = a;
+  ctx.fillStyle = "#fffdf5"; ctx.strokeStyle = "#2b1712"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+  const l = e > 0 ? 20 : -20 - w, t = -h - 6;
+  ctx.beginPath(); ctx.roundRect(l, t, w, h, 14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(e * 26, -16); ctx.lineTo(0, 0); ctx.lineTo(e * 44, -8); ctx.stroke(); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(l, t, w, h, 14); ctx.fill();
+  ctx.fillStyle = "#2b1712"; ctx.font = "700 21px Alegreya, Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("ňuf ňuf", l + w / 2, t + h / 2 + 1);
+  ctx.restore();
 }
 
 function reveal(x, y) {
@@ -289,7 +310,7 @@ function draw(time) {
     ctx.stroke(); ctx.fill(); ctx.restore();
   });
   // předměty a postavy podle hloubky
-  const list = [], bob = Math.sin(time / 420) * 3;
+  const talk = [], list = [], bob = Math.sin(time / 420) * 3;
   all.forEach(b => { if (!S.read.includes(b.id) && seen[b.pos[1] * W + b.pos[0]]) { const [x, y] = mid(b.pos); list.push([y + 20, () => { const q = ctx.createRadialGradient(x, y - 14, 4, x, y - 14, 56); q.addColorStop(0, "rgba(255,236,150,.75)"); q.addColorStop(1, "rgba(255,220,110,0)"); ctx.fillStyle = q; ctx.fillRect(x - 60, y - 74, 120, 120); put(get("b" + b.i, () => bookSprite(TE[b.i].color)), x, y + 24 + bob * .4); }]); } });
   COFFEE.forEach((c, i) => { if (!S.cups.includes(i)) { const [x, y] = mid(c); list.push([y + 16, () => put(get("cup", coffeeSprite), x, y + 18)]); } });
   TE.forEach((t, i) => { if (i >= S.beat) { const [x, y] = mid(GATES[i]); list.push([y + 26, () => {
@@ -309,10 +330,11 @@ function draw(time) {
   }
   for (const p of peekers) {
     const { o, z } = p.d, cx = (o.x + o.w / 2) * T + (o.dx || 0), k = peekAmount(p, time);
-    if (k > 0 && p.img.naturalWidth && cx > cam.x - 260 && cx < cam.x + w + 260) list.push([p.deck ? z + .5 : z - .5, () => drawPeeker(p, cx, z, k, time)]);
+    if (k > 0 && p.img.naturalWidth && cx > cam.x - 260 && cx < cam.x + w + 260) list.push([p.deck ? z + .5 : z - .5, () => drawPeeker(p, cx, z, k, time)]), talk.push(() => peekBubble(p, cx, z, k, time));
   }
   list.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
   label("Starý Klíčov", 3.4 * T, 14.72 * T); label("Tlumačov", 62 * T, 7.45 * T);
+  talk.forEach(f => f());
   // cílový prapor
   { const [x, y] = mid(GOAL); ctx.fillStyle = "#4b2a1d"; ctx.fillRect(x - 2, y - 60, 5, 80); ctx.fillStyle = "#c23b2e"; ctx.beginPath(); ctx.moveTo(x + 3, y - 60); ctx.quadraticCurveTo(x + 22, y - 66 + bob, x + 44, y - 56); ctx.lineTo(x + 44, y - 30); ctx.quadraticCurveTo(x + 22, y - 40 + bob, x + 3, y - 32); ctx.fill(); }
   ctx.imageSmoothingEnabled = true; ctx.drawImage(fog, -T, -T, (W + 2) * T, (H + 2) * T);
