@@ -394,7 +394,7 @@ function tail() { // ocásek bubliny končí přesně u úst
   else { const x = Math.min(b.right - 44, cx + a.width * 2.7), e = a.right + 7; p.setAttribute("d", `M${x - 15} ${b.bottom - 3}Q${x - 6} ${cy - 14} ${e} ${cy}Q${x + 12} ${cy + 4} ${x + 17} ${b.bottom - 3}`); }
 }
 // Trest za špatnou odpověď: pět sekund rákoskou přes helmu.
-const CANE = 5000, HIT = 625;
+const CANE = 5000, HIT = 625, REPLY = 3500; // REPLY = čas na přečtení reakce protivníka
 async function caning() {
   $("victim").innerHTML = bust({ ...look, sleepy: false }); $("cane").hidden = false;
   const words = ["Au!", "Plesk!", "Jauvajs!", "Prásk!", "Už to vím!", "Au, au!", "Budu číst!", "Dost!"];
@@ -430,11 +430,11 @@ async function duel(i) {
       choose(order); let miss = 0;
       [...$("answers").children].forEach((b, n) => b.onclick = async () => {
         if (order[n][1] === 0) {
-          [...$("answers").children].forEach(x => x.disabled = true); b.className = "good"; SFX.good(); dots(j + 1); speak(pick(t.right, j)); await wait(1500); done();
+          [...$("answers").children].forEach(x => x.disabled = true); b.className = "good"; SFX.good(); dots(j + 1); speak(pick(t.right, j)); await wait(REPLY); done();
         } else {
           const rest = [...$("answers").children].filter(x => !x.disabled && x !== b);
           b.disabled = true; b.className = "bad"; rest.forEach(x => x.disabled = true); S.wrong++; SFX.bad(); $("who").className = ""; $("bubble").classList.remove("shake"); void $("bubble").offsetWidth; $("bubble").classList.add("shake");
-          speak(pick(t.wrong, miss++)); await wait(1300); await caning();
+          speak(pick(t.wrong, miss++)); await wait(REPLY); await caning();
           rest.forEach(x => x.disabled = false); speak(l.q, "Zkus to znovu.");
         }
       });
