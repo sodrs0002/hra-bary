@@ -7,9 +7,9 @@ const DATA = {
     tired: ["Achjooo, už bych dala spink", "Zavřu oči jen na pět minut…", "Baterky na nule, statika spánku se hroutí.", "Spánek je přeci stejně důležitej jako nosná konstrukce."],
     sleep: ["Zdá se ti o turbozrajícím betonu", "Budík odložen. Po osmé.", "Chrápeš v rytmu Leošovy symfonie.", "Ve snu máš hotovou bakalářku.", "Už jsi vytuhlá jako základová deska."],
     wake: [
-      { steps: 7, text: "Vyspaná? Skoro." },
-      { steps: 8, text: "Dneska to půjde. Chvíli." },
-      { steps: 6, text: "Zaspala jsi, dnes to bude kratší." },
+      { steps: 7, text: "Vyspaná? Vlastně vůbec." },
+      { steps: 8, text: "Dneska to půjde. Ale tak 7 kroků, než zase usnu." },
+      { steps: 6, text: "Už jsem zase zaspala" },
       { steps: 7, text: "Ještě pět minut… možná pět hodin" }
     ]
   },
@@ -41,7 +41,7 @@ const DATA = {
           q: "Co ovlivní pevnost zdiva v tlaku nejvíc?",
           a: ["Pevnost zdicích prvků", "Pevnost malty", "Tloušťka omítky", "Barva cihel"] },
         { title: "Štíhlá stěna vybočí",
-          text: "Tlačená stěna nemusí selhat rozdrcením, může i vybočit do strany. Citlivost na vybočení popisuje štíhlostní poměr, tedy účinná výška dělená účinnou tloušťkou. U stěn zatížených převážně svisle nemá podle Eurokódu 6 překročit 27. Účinnou výšku zmenší stropy a příčné stěny, které stěnu podepřou.",
+          text: "Stěna namáhaná tlakem nemusí selhat rozdrcením, může i vybočit do strany. Citlivost na vybočení popisuje štíhlostní poměr, tedy účinná výška dělená účinnou tloušťkou. U stěn zatížených převážně svisle nemá podle Eurokódu 6 překročit 27. Účinnou výšku zmenší stropy a příčné stěny, které stěnu podepřou.",
           q: "Stěna má účinnou výšku 2,7 m a účinnou tloušťku 0,3 m. Jaký má štíhlostní poměr?",
           a: ["9", "0,81", "27", "90"] }
       ]
