@@ -454,6 +454,29 @@ function figure(look, color, frame) {
   });
 }
 
+// Protivník na mapě: velká hlava podle portrétu na malém kresleném těle. Kreslí se 3× jemněji.
+function enemy(head, body) {
+  const w = 96, h = 122, q = 3, s = sprite(w * q, h * q, 48, 114, g => {
+    g.scale(q, q); g.lineCap = "round"; g.imageSmoothingQuality = "high";
+    const K = "#2b1712", x = 48;
+    const [top, legs] = { suit: ["#23599c", "#1c2f52"], vest: ["#d3ea1c", "#2c3a55"], shirt: ["#7ba6ea", "#3b3f4c"], sweater: ["#232631", "#3d4a63"] }[body];
+    oval(g, x + 4, 114, 25, 6, "rgba(20,15,25,.38)");
+    for (const e of [-7, 7]) { g.strokeStyle = K; g.lineWidth = 11; g.beginPath(); g.moveTo(x + e, 98); g.lineTo(x + e, 109); g.stroke(); g.strokeStyle = legs; g.lineWidth = 8; g.stroke(); oval(g, x + e * 1.2, 112, 7, 3.6, "#241611"); }
+    for (const e of [-1, 1]) { g.strokeStyle = K; g.lineWidth = 11; g.beginPath(); g.moveTo(x + e * 17, 78); g.lineTo(x + e * 23, 95); g.stroke(); g.strokeStyle = body === "vest" ? "#2a3550" : shade(top, e < 0 ? .1 : -.2); g.lineWidth = 8; g.stroke(); oval(g, x + e * 23.5, 97, 4.6, 4.6, "#efb994"); }
+    g.fillStyle = grad(g, x - 20, 0, x + 20, 0, shade(top, .2), shade(top, -.28)); g.strokeStyle = K; g.lineWidth = 2; g.beginPath(); g.roundRect(x - 19, 68, 38, 35, 7); g.fill(); g.stroke();
+    if (body === "suit") {
+      poly(g, [[x - 9, 68], [x + 9, 68], [x, 90]], "#f2f5f4"); g.strokeStyle = "rgba(70,120,130,.5)"; g.lineWidth = .7; for (let i = -6; i <= 6; i += 3) { g.beginPath(); g.moveTo(x + i, 69); g.lineTo(x + i * .5, 82); g.stroke(); }
+      poly(g, [[x - 3, 70], [x + 3, 70], [x + 3.5, 86], [x, 91], [x - 3.5, 86]], "#1b2033"); poly(g, [[x - 10, 68], [x, 91], [x - 12, 82]], "#1b4780", K, 1); poly(g, [[x + 10, 68], [x, 91], [x + 12, 82]], "#173c6d", K, 1); oval(g, x, 96, 1.4, 1.4, "#101a2c");
+    } else if (body === "vest") {
+      poly(g, [[x - 7, 68], [x + 7, 68], [x + 3, 86], [x - 3, 86]], "#2a3550"); for (const e of [-14, 9.5]) box(g, x + e, 69, 4.5, 33, "#e3e8ea"); box(g, x - 18, 89, 36, 5, "#e3e8ea"); box(g, x - .6, 86, 1.2, 16, "#7d8c12");
+    } else if (body === "shirt") {
+      poly(g, [[x - 11, 67], [x, 71], [x - 5, 81]], "#a9c6f5", K, 1); poly(g, [[x + 11, 67], [x, 71], [x + 5, 81]], "#94b6ec", K, 1); box(g, x - .6, 74, 1.2, 28, "#4d78bd"); for (const y of [82, 89, 96]) oval(g, x, y, 1.2, 1.2, "#f4f8ff"); box(g, x - 18, 99, 36, 3.5, "#3a2a20");
+    } else { g.strokeStyle = "#454a5c"; g.lineWidth = 3; g.beginPath(); g.arc(x, 64, 10, .3, 2.84); g.stroke(); box(g, x - 18, 99, 36, 3, "#14161d"); }
+    const hh = 72, hw = head.naturalWidth / head.naturalHeight * hh; g.drawImage(head, x - hw / 2, 3, hw, hh);
+  });
+  s.w = w; s.h = h; return s;
+}
+
 // Velký portrét zepředu (SVG). Ústa mají třídu .mouth, od nich vede bublina.
 let bustId = 0;
 function bust(p) {

@@ -6,6 +6,7 @@ const pick = (a, i) => a[i % a.length];
 const TE = DATA.enemies, GAIN = 10;
 // Vědomosti protivníka: všechny jeho knihy je potřeba přečíst, jinak ho hráč nepřevýší.
 let sum = 0;
+TE.forEach(t => { if (t.face?.head) { t.img = new Image(); t.img.src = t.face.head; } });
 TE.forEach(t => { sum += t.lessons.length * GAIN; t.power = sum - 5; });
 const foe = i => i === TE.length - 1 ? "hlavní nepřítel" : "protivník";
 const book = (i, j) => i + "-" + j;
@@ -175,7 +176,7 @@ function clampCam(c) {
   const w = vw / zoom, h = vh / zoom, top = 90 / zoom; // nahoře nechat místo pro panel
   c.x = Math.max(0, Math.min(W * T - w, c.x)); c.y = Math.max(-Math.min(top, 130), Math.min(H * T - h, c.y));
 }
-function put(s, x, y, a = 1) { ctx.globalAlpha = a; ctx.drawImage(s.c, x - s.ax, y - s.ay); ctx.globalAlpha = 1; }
+function put(s, x, y, a = 1) { ctx.globalAlpha = a; ctx.drawImage(s.c, x - s.ax, y - s.ay, s.w, s.h); ctx.globalAlpha = 1; }
 function label(text, x, y) {
   ctx.font = "700 24px 'Grenze Gotisch', Georgia, serif"; ctx.textAlign = "center";
   const w = ctx.measureText(text).width + 24;
@@ -214,8 +215,8 @@ function draw(time) {
   all.forEach(b => { if (!S.read.includes(b.id) && seen[b.pos[1] * W + b.pos[0]]) { const [x, y] = mid(b.pos); list.push([y + 20, () => { const q = ctx.createRadialGradient(x, y - 14, 4, x, y - 14, 56); q.addColorStop(0, "rgba(255,236,150,.75)"); q.addColorStop(1, "rgba(255,220,110,0)"); ctx.fillStyle = q; ctx.fillRect(x - 60, y - 74, 120, 120); put(get("b" + b.i, () => bookSprite(TE[b.i].color)), x, y + 24 + bob * .4); }]); } });
   COFFEE.forEach((c, i) => { if (!S.cups.includes(i)) { const [x, y] = mid(c); list.push([y + 16, () => put(get("cup", coffeeSprite), x, y + 18)]); } });
   TE.forEach((t, i) => { if (i >= S.beat) { const [x, y] = mid(GATES[i]); list.push([y + 26, () => {
-    put(get("t" + i, () => figure(t.look, t.color, 0)), x, y + 26);
-    ctx.font = "700 24px 'Grenze Gotisch', Georgia, serif"; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "#1d1210"; ctx.fillStyle = know() > t.power ? "#a6f07a" : "#ffb09a"; ctx.strokeText(t.power, x, y - 76 + bob); ctx.fillText(t.power, x, y - 76 + bob); }]); } });
+    put(t.img?.naturalWidth ? get("e" + i, () => enemy(t.img, t.face.body)) : get("t" + i, () => figure(t.look, t.color, 0)), x, y + 26 + Math.sin(time / 600 + i) * .8);
+    ctx.font = "700 24px 'Grenze Gotisch', Georgia, serif"; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "#1d1210"; ctx.fillStyle = know() > t.power ? "#a6f07a" : "#ffb09a"; ctx.strokeText(t.power, x, y - 96 + bob); ctx.fillText(t.power, x, y - 96 + bob); }]); } });
   list.push([hy + 26, () => { const s = get("hero" + (walking ? Math.floor(time / 90) % 4 : 0), () => figure(look, "", walking ? Math.floor(time / 90) % 4 : 0)); ctx.save(); ctx.translate(hx, hy + 26); ctx.scale(face, 1); put(s, 0, walking ? 0 : Math.sin(time / 700)); ctx.restore(); }]);
   { // jezevčík pobíhá po návsi
     const p = time / 2600, x = (68.2 + Math.sin(p) * 1.3) * T, y = 12.75 * T, s = get("dach" + Math.floor(time / 130) % 2, () => dachshund(Math.floor(time / 130) % 2));
