@@ -38,6 +38,7 @@ const SFX = {
   step: () => tone(110 + Math.random() * 30, 0, .06, "triangle", .1),
   book: () => [523, 659, 784].forEach((f, i) => tone(f, i * .09, .3)),
   good: () => [587, 880].forEach((f, i) => tone(f, i * .1, .3)),
+  whack: () => { tone(900, 0, .05, "square", .06); tone(180, .03, .12, "sawtooth", .1); },
   bad: () => [196, 147].forEach((f, i) => tone(f, i * .14, .3, "sawtooth", .07)),
   woof: () => { tone(150, 0, .12, "sawtooth", .1); tone(120, .2, .14, "sawtooth", .1); tone(420, .5, .07, "square", .05); tone(400, .64, .07, "square", .05); },
   sleep: () => [392, 330, 262, 196].forEach((f, i) => tone(f, i * .28, .6, "sine")),
@@ -392,6 +393,16 @@ function tail() { // ocásek bubliny končí přesně u úst
   if (b.left > cx) { const y = Math.max(b.top + 34, Math.min(b.bottom - 34, cy)), x = a.right + 14; p.setAttribute("d", `M${b.left + 3} ${y - 17}L${x} ${cy}L${b.left + 3} ${y + 17}`); }
   else { const x = Math.min(b.right - 44, cx + a.width * 2.7), e = a.right + 7; p.setAttribute("d", `M${x - 15} ${b.bottom - 3}Q${x - 6} ${cy - 14} ${e} ${cy}Q${x + 12} ${cy + 4} ${x + 17} ${b.bottom - 3}`); }
 }
+// Trest za špatnou odpověď: pět sekund rákoskou přes helmu.
+const CANE = 5000, HIT = 625;
+async function caning() {
+  $("victim").innerHTML = bust({ ...look, sleepy: false }); $("cane").hidden = false;
+  const words = ["Au!", "Plesk!", "Jauvajs!", "Prásk!", "Už to vím!", "Au, au!", "Budu číst!", "Dost!"];
+  for (let i = 0; i < CANE / HIT; i++) {
+    await wait(HIT * .4); $("ouch").textContent = pick(words, i); SFX.whack(); await wait(HIT * .6);
+  }
+  $("cane").hidden = true;
+}
 let talkTimer;
 function speak(text, small) {
   $("bubble").innerHTML = (small ? `<small>${esc(small)}</small>` : "") + esc(text);
@@ -421,8 +432,10 @@ async function duel(i) {
         if (order[n][1] === 0) {
           [...$("answers").children].forEach(x => x.disabled = true); b.className = "good"; SFX.good(); dots(j + 1); speak(pick(t.right, j)); await wait(1500); done();
         } else {
-          b.disabled = true; b.className = "bad"; S.wrong++; SFX.bad(); $("who").className = ""; $("bubble").classList.remove("shake"); void $("bubble").offsetWidth; $("bubble").classList.add("shake");
-          speak(l.q, pick(t.wrong, miss++) + " Zkus to znovu.");
+          const rest = [...$("answers").children].filter(x => !x.disabled && x !== b);
+          b.disabled = true; b.className = "bad"; rest.forEach(x => x.disabled = true); S.wrong++; SFX.bad(); $("who").className = ""; $("bubble").classList.remove("shake"); void $("bubble").offsetWidth; $("bubble").classList.add("shake");
+          speak(pick(t.wrong, miss++)); await wait(1300); await caning();
+          rest.forEach(x => x.disabled = false); speak(l.q, "Zkus to znovu.");
         }
       });
     });
