@@ -71,7 +71,7 @@ const DATA = {
       ]
     },
     {
-      name: "Krysa", subject: "Ocelové konstrukce", color: "#5d6b78",
+      name: "Krysák", subject: "Ocelové konstrukce", color: "#5d6b78",
       face: { head: "tvare/krysa-hlava.webp", body: "shirt", src: "tvare/krysa.webp", w: 616, h: 594, mouth: [306, 385] },
       look: { skin: "#edb794", hair: "#6b4028", style: "bald", beard: true, glasses: true, coat: "#6f9be0", tie: "#5583cc" },
       hello: "Dál se dostane jen ten, kdo se neohne.",
