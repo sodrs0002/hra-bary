@@ -75,12 +75,9 @@ h1{font-size:clamp(46px,7vw,72px);color:#ffe9a8;margin-bottom:10px}#tActions{dis
 
 #duel>#cane{position:absolute;inset:0;z-index:3;background:linear-gradient(#5e261c,#3b1712);color:#ffe9a8;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:10px;padding:24px 16px;text-align:center;overflow:hidden}
 #cane h2{font-size:clamp(28px,5vw,42px)}#cane .stage{position:relative;width:min(100%,56vh,460px);align-self:end}
-#victim svg{display:block;width:100%;transform-origin:50% 100%;animation:squash .625s infinite}
-#rod{position:absolute;width:92%;left:42%;top:-4%;transform-origin:92% 50%;animation:whack .625s infinite}
-@keyframes whack{0%,100%{transform:rotate(58deg)}40%{transform:rotate(-7deg)}52%{transform:rotate(2deg)}}
-@keyframes squash{0%,36%,100%{transform:none}44%{transform:scale(1.07,.86)}62%{transform:scale(.98,1.03)}}
+#gag{display:block;width:100%;overflow:visible}
 #ouch{position:absolute;left:0;top:-2%;font:700 clamp(34px,7vw,54px)/1 var(--head);color:#fff;transform:rotate(-9deg);text-shadow:3px 3px 0 #a8321f}
-.st{position:absolute;top:4%;left:48%;font-size:34px;font-style:normal;color:#ffe48a;animation:star .625s infinite}.st:nth-of-type(2){--x:-120px;--y:-50px}.st:nth-of-type(3){--x:90px;--y:-70px}.st:nth-of-type(1){--x:-40px;--y:-90px}
-@keyframes star{0%,38%{opacity:0;transform:none}44%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(160deg)}}
+#duel>#cane.scene{background:linear-gradient(#3f8fa8,#f0cf9a 75%)}#cane.scene h2{text-shadow:2px 2px 0 #2b1712}#cane.foam #ouch{left:auto;right:0;top:-6%}#cane.concrete #ouch{top:-9%}
+#cane h2,#cane .left{position:relative;z-index:1}
 #cane .left{width:min(100%,460px);height:14px;border:2px solid var(--brass);border-radius:7px;background:#1d0a08;overflow:hidden}.left i{display:block;height:100%;background:var(--brass);transform-origin:0 50%;animation:left 5s linear forwards}@keyframes left{to{transform:scaleX(0)}}
 #mBody p+p{margin-top:12px}.how{display:flex;gap:16px;align-items:center;margin-bottom:12px}.how img{width:76px;flex:none}.no{color:#b3271a;font-weight:700}.yes{color:#2c7a2f;font-weight:700}

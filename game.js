@@ -20,7 +20,9 @@ let S = fresh(), saved = null;
 try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
 let seen = new Uint8Array(W * H);
 const know = () => S.read.length * GAIN;
+let preview = false; // náhled závěru, postup se při něm neukládá
 function save() {
+  if (preview) return;
   S.seen = Array.from(seen).join("");
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
 }
@@ -39,6 +41,11 @@ const SFX = {
   book: () => [523, 659, 784].forEach((f, i) => tone(f, i * .09, .3)),
   good: () => [587, 880].forEach((f, i) => tone(f, i * .1, .3)),
   whack: () => { tone(900, 0, .05, "square", .06); tone(180, .03, .12, "sawtooth", .1); },
+  clang: () => [1240, 1870, 2630].forEach((f, i) => tone(f, i * .01, .5 - i * .1, "triangle", .07)),
+  roll: () => [330, 262, 330, 262].forEach((f, i) => tone(f, i * .12, .12, "triangle", .08)),
+  pour: () => [120, 104, 126, 98, 116].forEach((f, i) => tone(f, i * .12, .16, "triangle", .08)),
+  splash: () => [620, 430, 290, 180, 110].forEach((f, i) => tone(f, i * .05, .2, "sawtooth", .05)),
+  bubble: () => [300, 420, 360, 520].forEach((f, i) => tone(f, i * .1, .08, "sine", .1)),
   bad: () => [196, 147].forEach((f, i) => tone(f, i * .14, .3, "sawtooth", .07)),
   woof: () => { tone(150, 0, .12, "sawtooth", .1); tone(120, .2, .14, "sawtooth", .1); tone(420, .5, .07, "square", .05); tone(400, .64, .07, "square", .05); },
   sleep: () => [392, 330, 262, 196].forEach((f, i) => tone(f, i * .28, .6, "sine")),
@@ -369,16 +376,7 @@ function tail() { // ocásek bubliny končí přesně u úst
   if (b.left > cx) { const y = Math.max(b.top + 34, Math.min(b.bottom - 34, cy)), x = a.right + 14; p.setAttribute("d", `M${b.left + 3} ${y - 17}L${x} ${cy}L${b.left + 3} ${y + 17}`); }
   else { const x = Math.min(b.right - 44, cx + a.width * 2.7), e = a.right + 7; p.setAttribute("d", `M${x - 15} ${b.bottom - 3}Q${x - 6} ${cy - 14} ${e} ${cy}Q${x + 12} ${cy + 4} ${x + 17} ${b.bottom - 3}`); }
 }
-// Trest za špatnou odpověď: pět sekund rákoskou přes helmu.
-const CANE = 5000, HIT = 625, REPLY = 3500; // REPLY = čas na přečtení reakce protivníka
-async function caning() {
-  $("victim").innerHTML = backBust(); $("cane").hidden = false;
-  const words = ["Au!", "Plesk!", "Jauvajs!", "Prásk!", "Už to vím!", "Au, au!", "Budu číst!", "Dost!"];
-  for (let i = 0; i < CANE / HIT; i++) {
-    await wait(HIT * .4); $("ouch").textContent = pick(words, i); SFX.whack(); await wait(HIT * .6);
-  }
-  $("cane").hidden = true;
-}
+const REPLY = 3500; // čas na přečtení reakce protivníka
 let talkTimer;
 function speak(text, small) {
   $("bubble").innerHTML = (small ? `<small>${esc(small)}</small>` : "") + esc(text);
@@ -410,7 +408,7 @@ async function duel(i) {
         } else {
           const rest = [...$("answers").children].filter(x => !x.disabled && x !== b);
           b.disabled = true; b.className = "bad"; rest.forEach(x => x.disabled = true); S.wrong++; SFX.bad(); $("who").className = ""; $("bubble").classList.remove("shake"); void $("bubble").offsetWidth; $("bubble").classList.add("shake");
-          speak(pick(t.wrong, miss++)); await wait(REPLY); await caning();
+          speak(pick(t.wrong, miss++)); await wait(REPLY); await punish(t, S.wrong - 1, SFX);
           rest.forEach(x => x.disabled = false); speak(l.q, "Zkus to znovu.");
         }
       });
@@ -423,12 +421,19 @@ async function duel(i) {
 
 /* ---------- závěr a úvod ---------- */
 function finish() {
-  busy = true; S.won = true; save(); SFX.win(); $("say").hidden = true; $("end").hidden = false; scenery($("endScene"), false, 40, true);
+  busy = true; S ||= fresh(); S.won = true; save(); SFX.win(); $("say").hidden = true; $("end").hidden = false; scenery($("endScene"), false, 40, true);
   $("endText").textContent = DATA.gift.message;
   $("endGift").innerHTML = /^https:\/\//.test(DATA.gift.url) ? `<a href="${esc(DATA.gift.url)}" target="_blank" rel="noopener">Otevřít vánoční dárek</a>` : "<span>Tady bude odkaz na dárek</span>";
   $("endDogs").replaceChildren(berner(1).c, dachshund(0).c);
   const n = S.wrong;
   $("endStats").textContent = `Dnů na cestě: ${S.day}. Prospaných nocí: ${S.day - 1}. Vypitých káv: ${S.cups.length}. Chybných odpovědí: ${n}.`;
+}
+// Kód finalend (z klávesnice nebo jako #finalend za adresou) ukáže závěr kvůli kontrole odkazu.
+function showEnding() {
+  if (preview) return;
+  preview = true; S = { ...(S || fresh()) };
+  for (const id of ["title", "duel", "modal", "night"]) $(id).hidden = true;
+  finish(); $("againBtn").textContent = "Zpět do hry";
 }
 function begin(state) {
   S = state; seen = new Uint8Array(W * H); if (S.seen) [...S.seen].forEach((c, i) => seen[i] = +c);
@@ -473,11 +478,17 @@ addEventListener("keydown", e => {
   if (!m || busy || walking) return;
   e.preventDefault(); const x = S.x + m[0], y = S.y + m[1]; if (block[y]?.[x] !== 0) return; path = [[x, y]]; go();
 });
+let typed = "";
+addEventListener("keydown", e => { if (e.key.length === 1) { typed = (typed + e.key.toLowerCase()).slice(-8); if (typed === "finalend") showEnding(); } });
+const checkHash = () => { if (location.hash.toLowerCase() === "#finalend") showEnding(); };
+addEventListener("hashchange", checkHash);
 $("sleepBtn").onclick = sleep; $("notesBtn").onclick = notes;
 $("soundBtn").onclick = () => { sound = !sound; $("soundBtn").textContent = sound ? "Zvuk zapnutý" : "Zvuk vypnutý"; $("soundBtn").setAttribute("aria-pressed", sound); };
-$("againBtn").onclick = () => { $("end").hidden = true; saved = null; start(); };
+$("againBtn").onclick = () => {
+  if (preview) { history.replaceState(null, "", location.pathname + location.search); location.reload(); return; }
+  $("end").hidden = true; saved = null; start(); };
 addEventListener("resize", () => { resize(); if (!$("title").hidden) scenery($("poster"), true, 7); if (!$("duel").hidden) { scenery($("scene"), false, S.beat * 10 + 20); tail(); } if (!$("end").hidden) scenery($("endScene"), false, 40, true); });
 
-titleScreen();
+titleScreen(); checkHash();
 setTimeout(() => { ground = buildTerrain(); resize(); requestAnimationFrame(draw); }, 30);
 }
