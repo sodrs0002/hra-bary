@@ -67,6 +67,8 @@ function spriteOf(o) {
     case "cottage": return get("c" + s, () => cottage(s));
     case "pine": return get("p" + s, () => pine(s));
     case "leaf": return get("l" + s, () => leaf(s));
+    case "bush": return get("k" + s, () => bush(s));
+    case "crates": return get("crates", crates);
     case "hill": return get("m" + s, () => hill(s));
     case "ship": return get("s" + o.flag, () => ship(o.flag));
     default: return get(o.type, { townhall, church, crane, chapel, fountain, tower: towerSprite, site, loghouse, hexchapel, cross: crossSprite, mill, quarry, cabin }[o.type]);
@@ -145,6 +147,49 @@ let ground, zoom = 1, vw = 0, vh = 0, cam = { x: 0, y: 0 }, pan = null, hx = 0, 
 const fog = document.createElement("canvas"); fog.width = W + 2; fog.height = H + 2;
 const drawn = things.map(o => ({ o, z: o.dy !== undefined ? (o.y + 1) * T - 12 + o.dy : (o.y + o.h) * T - 4 })).sort((a, b) => a.z - b.z);
 
+/* Zvědavci podél cest: 5 s vykukují, 2 s jsou schovaní. Místa se losují při každém načtení. */
+const PEEK = { count: 22, out: 5000, hidden: 2000, ease: 350 };
+const peekers = placePeekers();
+function placePeekers() {
+  const at = new Set(things.flatMap(o => { const l = []; for (let j = 0; j < Math.ceil(o.h); j++) for (let i = 0; i < Math.ceil(o.w); i++) l.push(Math.floor(o.x + i) + "," + (Math.floor(o.y) + j)); return l; }));
+  const road = (x, y) => { for (let j = -2; j <= 3; j++) for (let i = -2; i <= 2; i++) { const u = x + i, v = y + j; if ("dcb".includes(terr[v]?.[u] ?? "-") && !block[v][u]) return true; } return false; };
+  const taken = (x, y) => at.has(x + "," + y) || stops.some(p => p[0] === x && p[1] === y);
+  const spots = [], stops = [...GATES, ...BOOKS.flat(), ...COFFEE, START, GOAL];
+  for (const d of drawn) {
+    const { type, x, y, w, h } = d.o, bottom = Math.floor(y + h) - 1, left = Math.floor(x), right = Math.ceil(x + w) - 1;
+    if (!road(Math.floor(x + w / 2), bottom) || bottom > H - 3) continue;
+    if (type === "bush" || type === "crates") spots.push({ d, up: type === "bush" ? 18 : 34, rank: 0 });
+    else if (["house", "granary"].includes(type) && y > 1 && !stops.some(p => p[1] >= y - 2 && p[1] < y + 1 && Math.abs(p[0] + .5 - x - w / 2) < 1.6)) spots.push({ d, roof: true, rank: 1 });
+    else if (["pine", "leaf", "cottage", "loghouse", "mill", "tower", "townhall", "church", "chapel"].includes(type) && y > 1)
+      for (const side of [-1, 1]) { const u = side < 0 ? left - 1 : right + 1; if (u > 0 && u < W - 1 && terr[bottom][u] !== "w" && !taken(u, bottom) && !taken(u, bottom + 1)) spots.push({ d, side, rank: 1 }); }
+  }
+  // mapa se rozdělí na svislé pruhy, aby se zvědavci nesešli na jednom místě
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const faces = shuffle(Array.from({ length: PEEK.count }, (_, i) => i + 1)), used = [], center = s => [s.d.o.x + s.d.o.w / 2, s.d.o.y + s.d.o.h];
+  const far = (s, q) => used.every(u => { const a = center(u), b = center(s); return u.d !== s.d && Math.hypot(a[0] - b[0], a[1] - b[1]) >= q; });
+  for (let i = 0; i < PEEK.count; i++) {
+    const x = 1 + (W - 2) * i / PEEK.count, near = s => Math.abs(center(s)[0] - x - 1.6);
+    let pool = []; for (const q of [4, 3, 2, 0]) for (const r of [2, 4, 8, W]) if (!pool.length) pool = spots.filter(s => near(s) <= r && far(s, q));
+    const best = pool.filter(s => s.rank === 0); if (!pool.length) break;
+    used.push(shuffle(best.length && Math.random() < .5 ? best : pool)[0]);
+  }
+  const colors = ["#3f6fae", "#b0453a", "#3f7d4e", "#c98a2b", "#6b4f94", "#2f8a8a"];
+  return used.map((s, i) => { const img = new Image(); img.src = `tvare/kuk${String(faces[i]).padStart(2, "0")}.webp`; return { ...s, img, id: faces[i], color: colors[faces[i] % colors.length], phase: Math.random() * (PEEK.out + PEEK.hidden) }; });
+}
+function peekAmount(p, time) { // 0 = schovaný, 1 = celý venku
+  const t = (time + p.phase) % (PEEK.out + PEEK.hidden), k = Math.max(0, Math.min(1, t / PEEK.ease, (PEEK.out - t) / PEEK.ease));
+  return k * k * (3 - 2 * k);
+}
+function drawPeeker(p, x, z, k, time) {
+  const s = get("kuk" + p.id, () => peeker(p.img, p.color)), o = spriteOf(p.d.o), wob = Math.sin(time / 380 + p.phase) * .035;
+  ctx.save();
+  if (!p.roof) { ctx.beginPath(); ctx.rect(x - 400, z - 600, 800, 598); ctx.clip(); } // co klesne pod zem, není vidět
+  if (p.roof) { ctx.translate(x, z - o.ay + 58 + (1 - k) * 90); ctx.rotate(wob); }
+  else if (p.side) { const reach = ["pine", "leaf"].includes(p.d.o.type) ? 24 : p.d.o.w * T / 2 - 14; ctx.translate(x + p.side * (reach + 14) * k, z + (1 - k) * 114); ctx.rotate(p.side * .16 * k + wob); }
+  else { ctx.translate(x, z - p.up + (1 - k) * 114); ctx.rotate(wob); }
+  put(s, 0, 0); ctx.restore();
+}
+
 function reveal(x, y) {
   for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) { const u = x + i, v = y + j; if (u >= 0 && v >= 0 && u < W && v < H && i * i + j * j <= 52) seen[v * W + u] = 1; }
   paintFog();
@@ -168,7 +213,7 @@ function paintMini() {
   if (!miniBase) {
     miniBase = document.createElement("canvas"); miniBase.width = W * 8; miniBase.height = H * 8;
     const m = miniBase.getContext("2d"); m.drawImage(ground, 0, 0, W * 8, H * 8);
-    for (const o of things) { m.fillStyle = { house: "#c4573d", granary: "#8a4334", pine: "#28532f", leaf: "#5d7a34", hill: "#8c8068" }[o.type] || (o.type === "ship" ? "#fff6df" : "#a9412c"); m.fillRect(o.x * 8, o.y * 8, o.w * 8 - 1, o.h * 8 - 1); }
+    for (const o of things) { m.fillStyle = { house: "#c4573d", granary: "#8a4334", pine: "#28532f", leaf: "#5d7a34", hill: "#8c8068", bush: "#4d8a3a", crates: "#8a5a2c" }[o.type] || (o.type === "ship" ? "#fff6df" : "#a9412c"); m.fillRect(o.x * 8, o.y * 8, o.w * 8 - 1, o.h * 8 - 1); }
   }
   g.drawImage(miniBase, 0, 0); g.drawImage(fog, 1, 1, W, H, 0, 0, W * 8, H * 8);
   const dot = (p, c, s) => { g.fillStyle = "#000"; g.fillRect(p[0] * 8 + 4 - s - 2, p[1] * 8 + 4 - s - 2, s * 2 + 4, s * 2 + 4); g.fillStyle = c; g.fillRect(p[0] * 8 + 4 - s, p[1] * 8 + 4 - s, s * 2, s * 2); };
@@ -236,6 +281,10 @@ function draw(time) {
     list.push([z, () => { const s = spriteOf(o), sway = o.type === "ship" ? Math.sin(time / 900 + o.x + o.y) * 3 : 0;
       const l = o.type === "house" || o.type === "granary" ? s.ax : s.ax, hide = z > hy + 26 && s.h > 150 && hy > z - s.h + 20 && Math.abs(hx - cx) < l + 10;
       put(s, cx, z + sway, hide ? .5 : 1); }]);
+  }
+  for (const p of peekers) {
+    const { o, z } = p.d, cx = (o.x + o.w / 2) * T + (o.dx || 0), k = peekAmount(p, time);
+    if (k > 0 && p.img.naturalWidth && cx > cam.x - 260 && cx < cam.x + w + 260) list.push([z - .5, () => drawPeeker(p, cx, z, k, time)]);
   }
   list.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
   label("Starý Klíčov", 3.4 * T, 12.1 * T); label("Tlumačov", 62 * T, 7.45 * T);

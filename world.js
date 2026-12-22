@@ -70,6 +70,24 @@ const COFFEE = [[8, 18], [18, 19], [30, 19], [41, 20], [40, 4], [61, 13], [50, 1
   }
 }
 
+// Úkryty navíc: keře v trávě a bedny ve městě. Nesmějí prodloužit žádnou cestu.
+{
+  const r = rng(2024), stops = [START, ...BOOKS.flat(), ...COFFEE, ...GATES, GOAL], open = () => false;
+  const legs = [[START, ...BOOKS[0], GATES[0]], [GATES[0], ...BOOKS[1], GATES[1]], [GATES[1], ...BOOKS[2], GATES[2]], [GATES[2], ...BOOKS[3], GATES[3]], [GATES[3], GOAL]];
+  const lengths = () => [...legs.flatMap(l => l.flatMap(a => l.map(b => a === b ? 0 : findPath(a, b, open)?.length ?? -1))), ...COFFEE.map(c => findPath(START, c, open)?.length ?? -1)].join();
+  const before = lengths(), onRoad = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if ("dc".includes(terr[y + j]?.[x + i] ?? "-")) return true; };
+  const hide = (type, ground, count, x0, x1) => {
+    for (let n = 0, tries = 0; n < count && tries < 200; tries++) {
+      const x = x0 + Math.floor(r() * (x1 - x0)), y = 2 + Math.floor(r() * (H - 5));
+      if (terr[y][x] !== ground || block[y][x] || block[y + 1][x] || !onRoad(x, y) || stops.some(p => Math.abs(p[0] - x) < 2 && Math.abs(p[1] - y) < 2)) continue;
+      if (things.some(t => (t.type === "bush" || t.type === "crates") && Math.hypot(t.x - x, t.y - y) < 4)) continue;
+      block[y][x] = 1; if (lengths() !== before) { block[y][x] = 0; continue; }
+      things.push({ type, x, y, w: 1, h: 1, seed: Math.floor(r() * 6) }); n++;
+    }
+  };
+  hide("bush", "g", 5, 1, 15); hide("crates", "c", 4, 17, 31); hide("crates", "c", 4, 34, 46); hide("bush", "g", 5, 49, 58); hide("bush", "g", 3, 60, 71);
+}
+
 // Nejkratší cesta osmi směry; každý krok stojí 1, šikmo se neřeže roh.
 function findPath(from, to, closed) {
   const key = (x, y) => y * W + x, prev = new Map([[key(...from), null]]), q = [from];
