@@ -59,6 +59,7 @@ const cache = {};
 const get = (k, f) => cache[k] ||= f();
 function spriteOf(o) {
   const s = o.seed;
+  if (o.type === "cavalier") { const w = Math.floor(performance.now() / 150) % 2; return get("cav" + w, () => cavalier(w)); }
   if (o.type === "berner") { const w = Math.floor(performance.now() / 170) % 2; return get("bern" + w, () => berner(w)); }
   switch (o.type) {
     case "house": return get("h" + s, () => townhouse(s, Math.round(o.w * T) - 1));

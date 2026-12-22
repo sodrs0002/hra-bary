@@ -45,7 +45,7 @@ const COFFEE = [[8, 18], [18, 19], [30, 19], [41, 20], [40, 4], [61, 13], [50, 1
   put("site", 42, 6, 3, 3);
   things.push({ type: "ship", x: 31, y: 5, w: 3, h: 1, flag: "#c23b2e" }, { type: "ship", x: 31, y: 16, w: 3, h: 1, flag: "#e8c65a" }, { type: "ship", x: 46, y: 7, w: 3, h: 1, flag: "#2f6db5" });
   // Starý Klíčov a Tlumačov
-  put("chapel", 1, 7, 2, 1); put("cottage", 4, 8, 2, 1, { seed: 3 }); put("loghouse", 1, 13, 2, 1); put("cross", 7, 12, 1, 1); put("cottage", 4, 13, 2, 1, { seed: 6 });
+  put("chapel", 1, 7, 2, 1); put("cottage", 4, 8, 2, 1, { seed: 3 }); put("loghouse", 1, 13, 2, 1); put("cross", 7, 12, 1, 1); put("cottage", 4, 13, 2, 1, { seed: 6 }); put("cavalier", 5, 11, 1, 1);
   // kaple s šesti stěnami na návsi, mlýn na potoce, hřiště a vrch za vsí
   put("hexchapel", 65, 8, 2, 1); put("cross", 67, 9, 1, 1); put("cottage", 61, 8, 2, 1, { seed: 9 }); put("cottage", 69, 8, 2, 1, { seed: 12 }); put("cottage", 67, 5, 2, 1, { seed: 14 }); put("loghouse", 62, 5, 2, 1);
   fill(60, 17, 71, 17, "w", 1); put("mill", 62, 16, 2, 1);
