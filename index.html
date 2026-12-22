@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Barbar Bary</title>
+<meta name="description" content="Česká tahová hra v prohlížeči. Hrdinka Barbar Bary jde po mapě přes staré město, sbírá stavařské knihy, často spí a odpovídá na otázky nepřátel. Ručně kreslená grafika ve stylu starších počítačových strategií, dobrodružná a kvízová hra.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="map" tabindex="0" aria-label="Mapa. Ťukni na místo a potvrď druhým ťuknutím, nebo se pohybuj šipkami."></canvas>
+  <div id="say" hidden></div>
+  <div id="top">
+    <p id="quest"></p>
+    <canvas id="mini" aria-label="Zmenšená mapa"></canvas>
+  </div>
+  <div id="bar">
+    <button id="face" aria-label="Změnit vzhled"></button>
+    <div class="stat"><span>Den</span><b id="day">1</b></div>
+    <div class="stat"><span>Vědomosti</span><b id="know">0</b></div>
+    <div class="stat energy"><span id="energyLabel">Energie</span><div id="pips"></div></div>
+    <button id="sleepBtn">Jít spát</button>
+    <button id="notesBtn">Zápisník</button>
+    <button id="soundBtn" aria-pressed="true">Zvuk zapnutý</button>
+  </div>
+</main>
+
+<section id="night" hidden aria-live="polite"><div class="moon"></div><div class="zz"><i>Z</i><i>z</i><i>z</i></div><h2 id="nightDay"></h2><p id="nightText"></p></section>
+
+<section id="modal" class="veil" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="sheet"><p id="mKicker"></p><h2 id="mTitle"></h2><div id="mBody"></div><div id="mActions"></div></div></section>
+
+<section id="duel" hidden role="dialog" aria-modal="true" aria-labelledby="dName">
+  <canvas id="scene"></canvas>
+  <svg id="tail" aria-hidden="true"><path/></svg>
+  <header><div><h2 id="dName"></h2><p id="dSub"></p></div><div id="dots"></div></header>
+  <div id="who"></div>
+  <div id="bubble" aria-live="polite"></div>
+  <div id="answers"></div>
+  <div id="cane" hidden role="status">
+    <h2>Špatně! Bary dostává rákoskou.</h2>
+    <div class="stage"><div id="victim"></div>
+      <svg id="rod" viewBox="0 0 320 60" aria-hidden="true"><path d="M8 34Q150 20 262 30Q306 34 304 14Q300 2 286 8" fill="none" stroke="#2b1712" stroke-width="17" stroke-linecap="round"/><path d="M8 34Q150 20 262 30Q306 34 304 14Q300 2 286 8" fill="none" stroke="#d9a94e" stroke-width="10" stroke-linecap="round"/><path d="M52 26v11M104 22v11M158 20v11M212 21v11" stroke="#8a5a22" stroke-width="4"/></svg>
+      <b id="ouch"></b><i class="st">★</i><i class="st">★</i><i class="st">★</i>
+    </div>
+    <div class="left"><i></i></div>
+  </div>
+</section>
+
+<section id="title"><canvas id="poster"></canvas><div id="heroBig"></div><div class="intro"><h1>Barbar Bary</h1><p>Barbar Bary velice ráda spí. Cesta ze Starého Klíčova do Tlumačova přes město a čtyři nepřátele tím bude o dost těžší.</p><div id="tActions"></div></div></section>
+
+<section id="end" hidden><canvas id="endScene"></canvas><div class="sheet"><h2>Vítej v Tlumačově!</h2><div id="endDogs" role="img" aria-label="Bernský salašnický pes a jezevčík"></div><p id="endText"></p><div id="endGift"></div><p id="endStats"></p><button id="againBtn" class="quiet">Hrát znovu od začátku</button></div></section>
+
+<script src="data.js"></script>
+<script src="sprites.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
