@@ -3,7 +3,7 @@ const DATA = {
   hero: {
     name: "Barbar Bary",
     face: "tvare/bary.webp",
-    look: { hero: true, sleepy: true, skin: "#f1c6a0", hair: "#7a4524", style: "braids", helmet: "horns", helmetColor: "#f4f1f2", coat: "#8a5a35", glasses: false },
+    look: { hero: true, sleepy: true, skin: "#c68c62", hair: "#3f2618", style: "braids", helmet: "horns", helmetColor: "#f4f1f2", coat: "#8a5a35", glasses: false },
     tired: ["Dál ani krok. Kde je postel?", "Zavřu oči jen na pět minut…", "Baterky na nule, statika padá.", "Spánek je taky nosná konstrukce."],
     sleep: ["Zdá se ti o betonu, který tuhne sám.", "Budík odložen. Potřetí.", "Chrápeš v rytmu zhutňovací desky.", "Ve snu máš hotovou diplomku.", "Spíš jako základová deska."],
     wake: [
@@ -50,7 +50,7 @@ const DATA = {
       name: "Kabát", subject: "Betonové konstrukce", color: "#b0453a",
       face: { head: "tvare/kabat-hlava.webp", body: "vest", src: "tvare/kabat.webp", w: 616, h: 638, mouth: [287, 446] },
       look: { skin: "#efb48f", hair: "#8a5a35", style: "short", beard: true, helmet: "hard", helmetColor: "#e2382c", vest: true, coat: "#c9e01f" },
-      hello: "Čepici máte, helmu ne. Teď uvidíme, jestli máte v hlavě aspoň beton.",
+      hello: "Helmu máte, to je dobrý začátek. Teď uvidíme, jestli je pod ní i beton.",
       weak: "Ještě jste nezatvrdla. Oblečte si pár znalostí a přijďte zas.",
       right: ["Pevnostní třída nejvyšší!", "Dobře zhutněno.", "Tohle odbedním bez obav."],
       wrong: ["Štěrkové hnízdo. A ne v betonu.", "Tohle by prasklo ještě v bednění.", "Kdo vám do hlavy dolil vodu?"],

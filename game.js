@@ -369,7 +369,7 @@ function tail() { // ocásek bubliny končí přesně u úst
   if (b.left > cx) { const y = Math.max(b.top + 34, Math.min(b.bottom - 34, cy)), x = a.right + 14; p.setAttribute("d", `M${b.left + 3} ${y - 17}L${x} ${cy}L${b.left + 3} ${y + 17}`); }
   else { const x = Math.min(b.right - 44, cx + a.width * 2.7), e = a.right + 7; p.setAttribute("d", `M${x - 15} ${b.bottom - 3}Q${x - 6} ${cy - 14} ${e} ${cy}Q${x + 12} ${cy + 4} ${x + 17} ${b.bottom - 3}`); }
 }
-// Trest za špatnou odpověď: pět sekund rákoskou přes čepici.
+// Trest za špatnou odpověď: pět sekund rákoskou přes helmu.
 const CANE = 5000, HIT = 625, REPLY = 3500; // REPLY = čas na přečtení reakce protivníka
 async function caning() {
   $("victim").innerHTML = backBust(); $("cane").hidden = false;
