@@ -16,7 +16,7 @@ const DATA = {
 
   // Sem přijde odkaz na úložiště a závěrečný vzkaz.
   gift: {
-    url: "https://drive.google.com/file/d/19A77ok5iPHeJi8MTwH_5xWRlYQM3Njsl/view?usp=sharing",
+    url: "https://drive.google.com/file/d/1gYa6OdLhNx88DVMhYzAe1EQuAnmSAhQO/view?usp=sharing",
     message: "Došla jsi až do Tlumačova, přečetla všechny knihy a porazila všechny nepřátele. Tady je tvůj vánoční dárek."
   },
 
