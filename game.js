@@ -72,12 +72,12 @@ const FAMILIES = {
     { src: "tvare/rodina-tlumacov-3.webp", x: 106, y: 150, size: 80, color: "#9db9de", legs: "#34435f", side: -1 },
     { src: "tvare/rodina-tlumacov-2.webp", x: 164, y: 156, size: 70, color: "#2c2d36", legs: "#3d4a63", side: 1 },
     { src: "tvare/rodina-tlumacov-4.webp", x: 220, y: 150, size: 80, color: "#f0e6da", legs: "#5b7fae", side: 1 },
-    { strawHat: true, x: 272, y: 156, color: "#2f62a3", legs: "#f3efe4", side: 1 }
+    { src: "tvare/rodina-tlumacov-5.webp", strawHat: true, x: 272, y: 156, size: 56, color: "#2f62a3", legs: "#f3efe4", side: 1 }
   ]
 };
 for (const m of Object.values(FAMILIES).flat()) if (m.src) { m.head = new Image(); m.head.src = m.src; }
 function familySprite(id) {
-  // Bez předlohy (děti, muž v klobouku) se kreslí hned, ostatní až po načtení hlavy.
+  // Bez předlohy (děti) se kreslí hned, ostatní až po načtení hlavy.
   const list = FAMILIES[id].filter(m => !m.src || m.head.naturalWidth), n = Math.floor(performance.now() / 90) % 8;
   return get("fam" + id + list.length + "-" + n, () => wavingGroup(list, n / 8, 348, 172));
 }

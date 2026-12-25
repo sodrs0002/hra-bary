@@ -401,31 +401,14 @@ function kidHead(g, x, y, k) {
   for (const e of [-1, 1]) { oval(g, x + e * 8, y - 21, 3.2, 4, "#2a150c"); oval(g, x + e * 8 - 1, y - 22.6, 1.2, 1.2, "#fff"); oval(g, x + e * 13, y - 13, 4, 2.6, "rgba(235,110,110,.5)"); }
   g.fillStyle = "#8c2f2a"; g.strokeStyle = K; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 6, y - 12); g.quadraticCurveTo(x, y - 3, x + 6, y - 12); g.closePath(); g.fill(); g.stroke();
 }
-// Kreslená hlava Vietnamce v kuželovém slaměném klobouku; (x, y) = brada.
-function strawHatHead(g, x, y) {
-  const K = "#2b1712", hair = "#17120f"; g.lineJoin = "round"; g.strokeStyle = K; g.lineWidth = 2;
-  for (const e of [-1, 1]) { g.fillStyle = "#dba673"; g.beginPath(); g.ellipse(x + e * 24, y - 25, 4.2, 6.5, 0, 0, 7); g.fill(); g.stroke(); }
-  // obličej: širší lícní kosti, užší brada
-  g.fillStyle = grad(g, x - 22, 0, x + 26, 0, "#f0c594", "#d19c68"); g.beginPath(); g.moveTo(x - 22, y - 46); g.bezierCurveTo(x - 25, y - 30, x - 26, y - 16, x - 12, y - 4); g.quadraticCurveTo(x, y + 4, x + 12, y - 4); g.bezierCurveTo(x + 26, y - 16, x + 25, y - 30, x + 22, y - 46); g.closePath(); g.fill(); g.stroke();
-  for (const e of [-1, 1]) oval(g, x + e * 14.5, y - 16, 5, 3, "rgba(214,110,80,.28)");
-  // rovné černé vlasy: ofina a pramínky u spánků
-  poly(g, [[x - 23, y - 48], [x + 23, y - 48], [x + 23, y - 25], [x + 20.5, y - 29], [x + 18.5, y - 35], [x + 13, y - 34], [x + 10, y - 36], [x + 5, y - 33.5], [x + 1, y - 36], [x - 5, y - 33], [x - 9, y - 36], [x - 14, y - 33.5], [x - 18.5, y - 35], [x - 20.5, y - 29], [x - 23, y - 25]], hair);
-  for (const e of [-1, 1]) {
-    g.strokeStyle = hair; g.lineWidth = 2; g.beginPath(); g.moveTo(x + e * 4.5, y - 30); g.quadraticCurveTo(x + e * 10, y - 32.5, x + e * 16, y - 30); g.stroke();
-    // mandlové oko s hladkým horním víčkem
-    const eye = () => { g.beginPath(); g.moveTo(x + e * 4, y - 22.6); g.bezierCurveTo(x + e * 6.5, y - 26.6, x + e * 12, y - 27.6, x + e * 16, y - 24); g.bezierCurveTo(x + e * 13, y - 20.8, x + e * 7.5, y - 20.4, x + e * 4, y - 22.6); g.closePath(); };
-    g.save(); eye(); g.fillStyle = "#fffaf2"; g.fill(); g.clip(); oval(g, x + e * 9.8, y - 23.9, 3, 3.3, "#2d170c"); oval(g, x + e * 9.8 - 1, y - 24.9, 1, 1, "#fff"); g.restore();
-    g.strokeStyle = "#1f1410"; g.lineWidth = 1.7; g.beginPath(); g.moveTo(x + e * 4, y - 22.6); g.bezierCurveTo(x + e * 6.5, y - 26.6, x + e * 12, y - 27.6, x + e * 16, y - 24); g.stroke();
-    g.strokeStyle = "rgba(140,85,50,.55)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x + e * 6.5, y - 19); g.quadraticCurveTo(x + e * 10.5, y - 18, x + e * 14, y - 19.6); g.stroke();
-  }
-  g.lineWidth = 1.6; g.strokeStyle = "#a0683c"; g.beginPath(); g.moveTo(x - 4.4, y - 15.6); g.quadraticCurveTo(x - 4, y - 13.6, x - 1.8, y - 14.2); g.quadraticCurveTo(x, y - 13, x + 1.8, y - 14.2); g.quadraticCurveTo(x + 4, y - 13.6, x + 4.4, y - 15.6); g.stroke();
-  g.fillStyle = "#fff"; g.strokeStyle = K; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 9, y - 10.5); g.quadraticCurveTo(x, y - 8.5, x + 9, y - 10.5); g.quadraticCurveTo(x, y - .5, x - 9, y - 10.5); g.fill(); g.stroke();
-  g.strokeStyle = "#8a5a3a"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 22, y - 42); g.quadraticCurveTo(x - 19, y - 4, x, y + 3); g.quadraticCurveTo(x + 19, y - 4, x + 22, y - 42); g.stroke();
+// Kuželový slaměný klobouk nasazený na hlavu; (x, y) = brada.
+function strawHat(g, x, y) {
+  const K = "#2b1712"; g.lineJoin = "round";
   g.fillStyle = grad(g, x - 42, 0, x + 42, 0, "#f5dfa2", "#c99b4e"); g.strokeStyle = K; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 78); g.lineTo(x + 43, y - 42); g.quadraticCurveTo(x, y - 32, x - 43, y - 42); g.closePath(); g.fill(); g.stroke();
   g.strokeStyle = "rgba(130,85,30,.6)"; g.lineWidth = 1.2; for (const k of [.35, .6, .82]) { g.beginPath(); g.moveTo(x - 43 * k, y - 78 + 36 * k); g.quadraticCurveTo(x, y - 78 + 47 * k, x + 43 * k, y - 78 + 36 * k); g.stroke(); }
   for (const u of [-26, -9, 9, 26]) { g.beginPath(); g.moveTo(x, y - 77); g.lineTo(x + u, y - 38.5); g.stroke(); }
 }
-// Mávající skupinka. members: { x, y, img nebo hair nebo strawHat, size, color, legs, skirt }; phase 0–1 = poloha ruky.
+// Mávající skupinka. members: { x, y, head nebo hair, strawHat, size, color, legs, skirt }; phase 0–1 = poloha ruky.
 function wavingGroup(members, phase, w, h) {
   const q = 2, s = sprite(w * q, h * q, w / 2, h - 12, g => {
     g.scale(q, q); g.lineCap = "round"; g.imageSmoothingQuality = "high";
@@ -435,8 +418,7 @@ function wavingGroup(members, phase, w, h) {
       const kid = !!m.hair, k = kid ? .72 : 1, skin = m.strawHat ? "#dfac79" : "#efb994", side = m.side || 1, turn = Math.sin((phase + i * .23) * Math.PI * 2);
       g.save(); g.translate(m.x, m.y); g.scale(k, k);
       if (part === "head") {
-        if (m.strawHat) strawHatHead(g, 0, -42);
-        else { const hh = m.size, hw = m.head.naturalWidth / m.head.naturalHeight * hh; g.drawImage(m.head, -hw / 2, -40 - hh, hw, hh); }
+        { const hh = m.size, hw = m.head.naturalWidth / m.head.naturalHeight * hh; g.drawImage(m.head, -hw / 2, -40 - hh, hw, hh); if (m.strawHat) strawHat(g, 1, -53); }
         g.restore(); return;
       }
       oval(g, 4, 0, 26, 6, "rgba(20,15,25,.38)");
