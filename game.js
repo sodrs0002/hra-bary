@@ -72,7 +72,7 @@ const FAMILIES = {
     { src: "tvare/rodina-tlumacov-3.webp", x: 106, y: 150, size: 80, color: "#9db9de", legs: "#34435f", side: -1 },
     { src: "tvare/rodina-tlumacov-2.webp", x: 164, y: 156, size: 70, color: "#2c2d36", legs: "#3d4a63", side: 1 },
     { src: "tvare/rodina-tlumacov-4.webp", x: 220, y: 150, size: 80, color: "#f0e6da", legs: "#5b7fae", side: 1 },
-    { src: "tvare/rodina-tlumacov-5.webp", strawHat: true, x: 272, y: 156, size: 56, color: "#2f62a3", legs: "#f3efe4", side: 1 }
+    { src: "tvare/rodina-tlumacov-5.webp", x: 272, y: 156, size: 77, color: "#33363f", legs: "#4a6a9a", skin: "#dfac79", side: 1 }
   ]
 };
 for (const m of Object.values(FAMILIES).flat()) if (m.src) { m.head = new Image(); m.head.src = m.src; }

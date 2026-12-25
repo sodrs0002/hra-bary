@@ -401,24 +401,17 @@ function kidHead(g, x, y, k) {
   for (const e of [-1, 1]) { oval(g, x + e * 8, y - 21, 3.2, 4, "#2a150c"); oval(g, x + e * 8 - 1, y - 22.6, 1.2, 1.2, "#fff"); oval(g, x + e * 13, y - 13, 4, 2.6, "rgba(235,110,110,.5)"); }
   g.fillStyle = "#8c2f2a"; g.strokeStyle = K; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 6, y - 12); g.quadraticCurveTo(x, y - 3, x + 6, y - 12); g.closePath(); g.fill(); g.stroke();
 }
-// Kuželový slaměný klobouk nasazený na hlavu; (x, y) = brada.
-function strawHat(g, x, y) {
-  const K = "#2b1712"; g.lineJoin = "round";
-  g.fillStyle = grad(g, x - 42, 0, x + 42, 0, "#f5dfa2", "#c99b4e"); g.strokeStyle = K; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 78); g.lineTo(x + 43, y - 42); g.quadraticCurveTo(x, y - 32, x - 43, y - 42); g.closePath(); g.fill(); g.stroke();
-  g.strokeStyle = "rgba(130,85,30,.6)"; g.lineWidth = 1.2; for (const k of [.35, .6, .82]) { g.beginPath(); g.moveTo(x - 43 * k, y - 78 + 36 * k); g.quadraticCurveTo(x, y - 78 + 47 * k, x + 43 * k, y - 78 + 36 * k); g.stroke(); }
-  for (const u of [-26, -9, 9, 26]) { g.beginPath(); g.moveTo(x, y - 77); g.lineTo(x + u, y - 38.5); g.stroke(); }
-}
-// Mávající skupinka. members: { x, y, head nebo hair, strawHat, size, color, legs, skirt }; phase 0–1 = poloha ruky.
+// Mávající skupinka. members: { x, y, head nebo hair, size, color, legs, skirt, skin }; phase 0–1 = poloha ruky.
 function wavingGroup(members, phase, w, h) {
   const q = 2, s = sprite(w * q, h * q, w / 2, h - 12, g => {
     g.scale(q, q); g.lineCap = "round"; g.imageSmoothingQuality = "high";
     const K = "#2b1712", limb = (pts, c, lw) => { for (const [col, l] of [[K, lw + 3], [c, lw]]) { g.strokeStyle = col; g.lineWidth = l; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } };
     // nejdřív těla a ruce dospělých, pak jejich hlavy, ať ruka nezakryje sousedovi obličej; děti stojí vpředu
     const adults = members.filter(m => !m.hair), kids = members.filter(m => m.hair), paint = (m, i, part) => {
-      const kid = !!m.hair, k = kid ? .72 : 1, skin = m.strawHat ? "#dfac79" : "#efb994", side = m.side || 1, turn = Math.sin((phase + i * .23) * Math.PI * 2);
+      const kid = !!m.hair, k = kid ? .72 : 1, skin = m.skin || "#efb994", side = m.side || 1, turn = Math.sin((phase + i * .23) * Math.PI * 2);
       g.save(); g.translate(m.x, m.y); g.scale(k, k);
       if (part === "head") {
-        { const hh = m.size, hw = m.head.naturalWidth / m.head.naturalHeight * hh; g.drawImage(m.head, -hw / 2, -40 - hh, hw, hh); if (m.strawHat) strawHat(g, 1, -53); }
+        const hh = m.size, hw = m.head.naturalWidth / m.head.naturalHeight * hh; g.drawImage(m.head, -hw / 2, -40 - hh, hw, hh);
         g.restore(); return;
       }
       oval(g, 4, 0, 26, 6, "rgba(20,15,25,.38)");
@@ -426,14 +419,8 @@ function wavingGroup(members, phase, w, h) {
       limb([[-side * 17, -36], [-side * 23, -19]], shade(m.color, -.15), 8); oval(g, -side * 23.5, -17, 4.6, 4.6, skin);
       g.fillStyle = grad(g, -20, 0, 20, 0, shade(m.color, .2), shade(m.color, -.25)); g.strokeStyle = K; g.lineWidth = 2; g.beginPath();
       if (m.skirt) { g.moveTo(-15, -48); g.lineTo(15, -48); g.lineTo(25, -13); g.quadraticCurveTo(0, -7, -25, -13); g.closePath(); }
-      else if (m.strawHat) { g.moveTo(-17, -48); g.lineTo(17, -48); g.lineTo(19, -28); g.lineTo(22, -9); g.quadraticCurveTo(0, -5, -22, -9); g.lineTo(-19, -28); g.closePath(); }
       else g.roundRect(-19, -48, 38, 36, 7);
       g.fill(); g.stroke();
-      if (m.strawHat) { // dlouhý tradiční kabátec ao dai: šikmé zapínání, knoflíky a zlatý lem
-        g.strokeStyle = "#e6c064"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, -43); g.quadraticCurveTo(3, -36, 14, -34); g.lineTo(16, -9); g.moveTo(-21, -11.5); g.quadraticCurveTo(0, -7.5, 21, -11.5); g.stroke();
-        for (const [u, v] of [[3.5, -38], [9, -35], [14.6, -27], [15.2, -20]]) oval(g, u, v, 1.7, 1.7, "#f4d98a");
-        for (const [u, v] of [[-9, -31], [2, -23], [-9, -16]]) { g.lineWidth = 1.1; g.beginPath(); g.arc(u, v, 3.4, 0, 7); g.stroke(); oval(g, u, v, 1.2, 1.2, "#e6c064"); }
-      }
       // zvednutá ruka se kýve v lokti
       const ex = side * 33, ey = kid ? -50 : -60, len = kid ? 27 : 40, a = -Math.PI / 2 + side * .25 + turn * .42, hx = ex + Math.cos(a) * len, hy = ey + Math.sin(a) * len;
       limb([[side * 16, -40], [ex, ey], [hx, hy]], m.color, 8); for (const f of [-.6, -.2, .2, .6]) limb([[hx, hy], [hx + Math.cos(a + f) * 9, hy + Math.sin(a + f) * 9]], skin, 2.6); oval(g, hx, hy, 5.4, 5.4, skin);
